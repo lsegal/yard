@@ -1,5 +1,8 @@
 # main
 
+- Fix RBS modules declared with a qualified name (`module Foo::Bar`) being
+  registered as their outermost namespace (`Foo`)
+
 # [0.9.46] - November 26th, 2026
 
 [0.9.46]: https://github.com/lsegal/yard/compare/v0.9.45...v0.9.46
