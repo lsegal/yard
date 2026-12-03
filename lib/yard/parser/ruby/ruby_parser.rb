@@ -784,7 +784,11 @@ module YARD
         end
 
         def freeze_tree(node = nil)
-          @tokens = @tokens.sort_by {|t| t.last }
+          # Sort on an Integer equivalent of [line, charno], which is much cheaper
+          # to compare than an Array. charno never decreases, so its final value
+          # bounds every token's charno.
+          width = charno + 1
+          @tokens = @tokens.sort_by {|t| t.last[0] * width + t.last[1] }
           nodes = [node || root]
           until nodes.empty?
             p_node = nodes.shift
