@@ -64,6 +64,25 @@ end
     expect(Registry.at('Outer::Inner')).to be_a(CodeObjects::ClassObject)
   end
 
+  it "registers a module declared with a qualified name" do
+    parse_rbs <<-RBS
+# The outer module.
+module Outer
+end
+
+# The inner module.
+module Outer::Inner : _Each[String]
+  def run: () -> void
+end
+    RBS
+    expect(Registry.at('Outer').docstring).to eq 'The outer module.'
+    expect(Registry.at('Outer#run')).to be_nil
+    inner = Registry.at('Outer::Inner')
+    expect(inner).to be_a(CodeObjects::ModuleObject)
+    expect(inner.docstring).to eq 'The inner module.'
+    expect(Registry.at('Outer::Inner#run')).to be_a(CodeObjects::MethodObject)
+  end
+
   it "correctly handles a class with an inline comment" do
     parse_rbs <<-RBS
 class Documented # This is a class
