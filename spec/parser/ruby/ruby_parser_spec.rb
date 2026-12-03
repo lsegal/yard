@@ -375,6 +375,21 @@ eof
       expect(tokens.map {|t| t.first }).to eq %i(kw sp ident nl comment kw nl)
     end
 
+    it "orders tokens by line, then by position within the line" do
+      tokens = tokenize("module A\n  # x\n  B = 1\nend\n")
+      expect(tokens.map {|t| t.first }).to eq(
+        %i(kw sp const nl sp comment sp const sp op sp int nl kw nl)
+      )
+
+      # heredoc bodies are lexed before the rest of their opening line
+      tokens = tokenize("foo(<<-A, 1) # c\n  a\nA\nbar\n")
+      expect(tokens.map {|t| t.first }).to eq(
+        %i(ident lparen heredoc_beg comma sp int rparen sp comment
+           tstring_content heredoc_end ident nl)
+      )
+      expect(tokens.map {|t| t.last.first }).to eq [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 4, 4]
+    end
+
     it "parses %w() array in constant declaration" do
       s = stmt(<<-eof)
         class Foo
