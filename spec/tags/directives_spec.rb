@@ -178,6 +178,34 @@ RSpec.describe YARD::Tags::MethodDirective do
       expect(Registry.at('Foo.bar')).to be_a(CodeObjects::MethodObject)
     end
 
+    it "uses docstring text when given no indented directive text" do
+      YARD.parse_string <<-eof
+        class Foo
+          # a Foo
+          # @!method foo
+          # @!method bar
+          #   method bar
+        end
+      eof
+      expect(Registry.at('Foo').docstring).to eq ''
+      expect(Registry.at('Foo#foo').docstring).to eq 'a Foo'
+      expect(Registry.at('Foo#bar').docstring).to eq 'method bar'
+    end
+
+    it "does not use docstring attached to namespace when given no indented directive text" do
+      YARD.parse_string <<-eof
+        # a Foo
+        # @!method foo
+        # @!method bar
+        #   method bar
+        class Foo
+        end
+      eof
+      expect(Registry.at('Foo').docstring).to eq 'a Foo'
+      expect(Registry.at('Foo#foo').docstring).to eq ''
+      expect(Registry.at('Foo#bar').docstring).to eq 'method bar'
+    end
+
     it "handles indented block text in @!method" do
       YARD.parse_string <<-eof
         # @!method foo(a)
