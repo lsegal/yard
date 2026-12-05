@@ -400,7 +400,7 @@ module YARD
       end
 
       def use_indented_text
-        return if tag.text.empty?
+        return if tag.text.empty? && !object.is_a?(CodeObjects::NamespaceObject)
         handler = parser.handler
         object = parser.object
         self.parser = parser.class.new(parser.library)
