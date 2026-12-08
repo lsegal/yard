@@ -45,7 +45,7 @@ module YARD::CodeObjects
     def inheritance_tree(include_mods = false)
       list = (include_mods ? mixins(:instance, :class) : [])
       if superclass.is_a?(Proxy) || superclass.respond_to?(:inheritance_tree)
-        list += [superclass] unless superclass == P(:Object) || superclass == P(:BasicObject)
+        list += [superclass] unless %w(Object BasicObject).include?(superclass.path)
       end
       [self] + list.map do |m|
         next m if m == self
