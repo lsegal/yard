@@ -10,6 +10,26 @@ RSpec.describe YARD::CodeObjects::Proxy do
     expect { P("A::MyClass") }.to raise_error(Parser::UndocumentableError)
   end
 
+  it "stays unresolved instead of raising when a path goes through a method" do
+    foo = ModuleObject.new(:root, :Foo)
+    MethodObject.new(foo, :config, :class)
+
+    %w(Foo.config.bar Foo.config#bar Foo.config::Bar).each do |path|
+      proxy = Registry.resolve(nil, path, true, true)
+      expect(proxy).to be_a(Proxy)
+      expect(proxy.path).to eq path
+    end
+  end
+
+  it "stays unresolved when a relative path goes through a method" do
+    foo = ModuleObject.new(:root, :Foo)
+    MethodObject.new(foo, :config, :class)
+
+    proxy = Registry.resolve(foo, "config.bar", true, true)
+    expect(proxy).to be_a(Proxy)
+    expect(proxy.path).to eq "Foo.config.bar"
+  end
+
   it "returns the object if it's in the Registry" do
     ModuleObject.new(:root, :YARD)
     proxyobj = P(:root, :YARD)
