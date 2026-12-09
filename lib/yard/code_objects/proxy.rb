@@ -43,8 +43,20 @@ module YARD
           @orignamespace = namespace
           @origname = name
           @imethod = true if name.include? ISEP
-          namespace = Proxy.new(namespace, $`) unless $`.empty?
+          prefix = $`
           name = $1
+          unless prefix.empty?
+            namespace = Proxy.new(namespace, prefix)
+
+            # A method cannot contain other code objects, so a path through
+            # one, such as "Foo.config.bar", can never resolve. Keep it whole
+            # and unresolved rather than nest it under the method.
+            if namespace.is_a?(MethodObject)
+              namespace = @orignamespace
+              name = @origname
+              @orignamespace = @origname = @imethod = nil
+            end
+          end
         else
           @orignamespace = nil
           @origname = nil
