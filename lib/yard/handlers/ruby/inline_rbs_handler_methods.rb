@@ -143,10 +143,17 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
   def trailing_rbs_type(index)
     source = statement.full_source
     start = source.rindex("\n", index)
-    line = source[(start ? start + 1 : 0)...(source.index("\n", index) || source.length)]
-    return nil unless line.include?('#:')
+    line_start = start ? start + 1 : 0
+    line_end = source.index("\n", index) || source.length
+    return nil unless source[line_start...line_end].include?('#:')
 
-    comment = Ripper.lex(line).reverse.find {|token| token[1] == :on_comment }
+    # Lex from the start of the statement: older Rubies stop lexing a
+    # line on its own at an unmatched bracket, such as the `)` closing
+    # parameters that span several lines.
+    first = source.rindex("\n", statement.source_range.first)
+    code = source[(first ? first + 1 : 0)...line_end]
+    last_line = code.count("\n") + 1
+    comment = Ripper.lex(code).reverse.find {|token| token[1] == :on_comment && token[0][0] == last_line }
     comment && comment[2] =~ /\A#:\s+(.*?)\s*\z/ ? $1 : nil
   end
 end
