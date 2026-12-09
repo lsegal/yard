@@ -558,6 +558,10 @@ module YARD
         end
 
         def on_lambda(*args)
+          # A "-> { }" body opens with tlambeg rather than lbrace, so nothing
+          # consumes its closing "}". Drop it so on_hshptn doesn't mistake it
+          # for the end of a braced hash pattern.
+          @map[:rbrace].pop if @tokens.last[0] == :rbrace
           visit_event_arr AstNode.new(:lambda, args)
         end
 
