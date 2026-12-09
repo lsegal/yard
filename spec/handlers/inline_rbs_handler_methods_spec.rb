@@ -227,6 +227,29 @@ RSpec.describe YARD::Handlers::Ruby::InlineRBSHandlerMethods do
       expect(Registry.at('A#double').tag(:return).types).to eq ['Integer']
     end
 
+    it "adds a @return tag after parameters that span several lines" do
+      YARD.parse_string <<-RUBY
+        class A
+          def div(x,
+                  y) #: Float
+          end
+
+          def sum(
+            x
+          ) #: Integer
+            x # : Ignored
+          end
+
+          def self.max(x,
+                       y) #: String
+          end
+        end
+      RUBY
+      expect(Registry.at('A#div').tag(:return).types).to eq ['Float']
+      expect(Registry.at('A#sum').tag(:return).types).to eq ['Integer']
+      expect(Registry.at('A.max').tag(:return).types).to eq ['String']
+    end
+
     if RUBY_VERSION >= '3.0'
       it "adds a @return tag from the end of an endless def" do
         YARD.parse_string <<-RUBY

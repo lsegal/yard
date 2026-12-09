@@ -61,7 +61,7 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
     end
     obj.docstring.delete_tag_if {|tag| used.include?(tag) }
 
-    return_rbs = trailing_rbs_type(statement.source_range.first)
+    return_rbs = trailing_rbs_type(signature_end)
     add_rbs_return_tag(obj, '', return_rbs) if return_rbs
     apply_signature_tags(obj, obj.name, sigs, inline_param_names(obj))
 
@@ -118,6 +118,13 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
     obj.parameters.map(&:first).
       reject {|param| param.end_with?(':') || param.start_with?('&') }.
       map {|param| param.sub(/\A\*+/, '') }
+  end
+
+  # The index in the file of the end of the `def` line, or of the closing
+  # parenthesis of parameters that span several lines.
+  def signature_end
+    params = statement.type == :defs ? statement[3] : statement[1]
+    params && params.type == :paren ? params.source_range.last : statement.source_range.first
   end
 
   # Whether the docstring of +stmt+ comes from a comment at the end of a
