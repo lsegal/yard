@@ -91,6 +91,12 @@ MARKDOWN
     it 'creates line break via backslash' do
       expect(rendered_document).to include("commonmark line break with<br />\na backslash")
     end
+
+    it 'renders tables' do
+      expect(html_renderer.htmlify("| a | b |\n|---|---|\n| 1 | 2 |\n", :markdown)).to match(
+        %r{<table>.*<th>a</th>.*<td>2</td>.*</table>}m
+      )
+    end
   end
 
   describe 'HybridMarkdown' do
