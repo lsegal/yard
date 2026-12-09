@@ -867,6 +867,26 @@ end
       expect(code[hash_node.source_range]).to eq('{ name: "Alice" }')
     end if RUBY_VERSION >= '3.'
 
+    it "provides correct source range for brace block with bare hash pattern after stabby lambda" do
+      code = <<-RUBY
+callback = -> { run }
+items.select { |item| item in Foo(name:) }
+      RUBY
+
+      ast = YARD::Parser::Ruby::RubyParser.new(code, nil).parse.root
+
+      block_node = nil
+      ast.traverse do |node|
+        if node.type == :brace_block
+          block_node = node
+          break
+        end
+      end
+
+      expect(block_node).not_to be_nil
+      expect(code[block_node.source_range]).to eq('{ |item| item in Foo(name:) }')
+    end if RUBY_VERSION >= '3.'
+
     it "provides correct range for `next` statement following `def` _symbol_" do
       code = <<-RUBY
 foo do
