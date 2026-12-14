@@ -22,6 +22,23 @@ RSpec.describe YARD::Tags::Library do
   end
 
   describe ".define_tag" do
+    it "replaces a factory method with a tag class without redefinition warnings" do
+      library = Class.new(Tags::Library)
+      library.define_tag("Example", :custom)
+
+      verbose = $VERBOSE
+      begin
+        $VERBOSE = true
+        expect do
+          library.define_tag("Example", :custom, Tags::OverloadTag)
+        end.not_to output(/method redefined/).to_stderr
+      ensure
+        $VERBOSE = verbose
+      end
+
+      expect(library.new.tag_create(:custom, "foo(bar)").signature).to eq "foo(bar)"
+    end
+
     it "allows defining tags with '.' in the name (x.y.z defines method x_y_z)" do
       Tags::Library.define_tag("foo", 'x.y.z')
       Tags::Library.define_tag("foo2", 'x.y.zz', Tags::OverloadTag)
