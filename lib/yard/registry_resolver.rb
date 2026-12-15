@@ -190,8 +190,12 @@ module YARD
 
       nss = object.inheritance_tree(true)
       if object.respond_to?(:superclass)
-        nss |= [P('Object')] if object.superclass != P('BasicObject')
-        nss |= [P('BasicObject')]
+        # The caller skips unresolved proxies, so fetch Object and BasicObject
+        # directly rather than building a proxy for each on every lookup.
+        # Like P(), this reads the global Registry, not @registry.
+        superclass = object.superclass
+        nss |= [Registry.at('Object')].compact if !superclass || superclass.path != 'BasicObject'
+        nss |= [Registry.at('BasicObject')].compact
       end
 
       nss

@@ -238,8 +238,8 @@ module YARD
             end
 
           when :module
-            # module Foo[T] : SelfType
-            if decl =~ /\Amodule\s+([^\s\[(:]+)/
+            # module Foo::Bar[T] : SelfType
+            if decl =~ /\Amodule\s+((?:::)?[^\s\[(:]+(?:::[^\s\[(:]+)*)/
               name = $1.strip
             else
               return [nil, i + 1]

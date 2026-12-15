@@ -76,6 +76,34 @@ RSpec.describe YARD::Verifier do
       v = Verifier.new('tag(:x)')
       expect { expect(v.call(P('foo'))).to be true }.not_to raise_error
     end
+
+    it "restores NilClass when an expression raises" do
+      v = Verifier.new('raise "boom"')
+      expect { v.call(double(:object)) }.to raise_error(RuntimeError, "boom")
+      expect(nil).not_to respond_to(:type)
+      expect(nil).not_to respond_to(:method_missing)
+    end
+  end
+
+  describe "#run" do
+    it "doubles nonexistent tags for every object in the list" do
+      objs = Array.new(3) { double(:object, :tag => nil) }
+      expect(Verifier.new('@return.text').run(objs)).to eq []
+    end
+
+    it "restores NilClass afterwards" do
+      Verifier.new('@return.text').run([double(:object, :tag => nil)])
+      expect(nil).not_to respond_to(:type)
+      expect(nil).not_to respond_to(:method_missing)
+    end
+
+    it "restores NilClass when an expression raises" do
+      v = Verifier.new('raise "boom"')
+      expect { v.run([double(:object)]) }.to raise_error(RuntimeError, "boom")
+      expect(nil).not_to respond_to(:type)
+      expect { v.call(double(:object)) }.to raise_error(RuntimeError, "boom")
+      expect(nil).not_to respond_to(:type)
+    end
   end
 
   describe "#expressions" do

@@ -76,10 +76,12 @@ module YARD
     def call(object)
       return true if object.is_a?(CodeObjects::Proxy)
       modify_nilclass
-      @object = object
-      retval = __execute ? true : false
-      unmodify_nilclass
-      retval
+      begin
+        @object = object
+        __execute ? true : false
+      ensure
+        unmodify_nilclass
+      end
     end
 
     # Runs a list of objects against the verifier and returns the subset
@@ -89,7 +91,13 @@ module YARD
     # @return [Array<CodeObjects::Base>] a list of code objects that match
     #   the verifier.
     def run(list)
+      # Patch NilClass once for the whole list rather than once per object:
+      # defining and removing its methods for every object was a large share
+      # of the time spent generating docs for a big project.
+      modify_nilclass
       list.reject {|item| call(item).is_a?(FalseClass) }
+    ensure
+      unmodify_nilclass
     end
 
     protected
@@ -110,14 +118,21 @@ module YARD
     #
     # @return [void]
     def modify_nilclass
+      @nilclass_depth = (@nilclass_depth || 0) + 1
+      return if @nilclass_depth > 1
+
       NILCLASS_METHODS.each do |meth|
         NilClass.send(:define_method, meth) {|*args| }
       end
     end
 
-    # Returns the state of NilClass back to normal
+    # Returns the state of NilClass back to normal, once every
+    # {#modify_nilclass} has been matched by a call to this.
     # @return [void]
     def unmodify_nilclass
+      @nilclass_depth -= 1
+      return if @nilclass_depth > 0
+
       NILCLASS_METHODS.each do |meth|
         next unless nil.respond_to?(meth)
         NilClass.send(:remove_method, meth)

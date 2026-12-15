@@ -1655,10 +1655,13 @@ module YARD
 
             label_buffer = content.sub(/^\s{0,3}/, '')
             consumed_lines = [line]
-            label_end = find_reference_label_end(label_buffer)
+            label_end, resume = find_reference_label_end(label_buffer)
             current_index = index
 
             while label_end.nil?
+              # No later line can close a label that hit an unescaped "[".
+              return nil unless resume
+
               current_index += 1
               return nil if current_index >= lines.length
 
@@ -1667,7 +1670,7 @@ module YARD
 
               label_buffer << next_content
               consumed_lines << lines[current_index]
-              label_end = find_reference_label_end(label_buffer)
+              label_end, resume = find_reference_label_end(label_buffer, resume)
             end
 
             label = label_buffer[1...label_end]
@@ -1741,23 +1744,31 @@ module YARD
             prefix.rstrip + "\n"
           end
 
-          def find_reference_label_end(text)
-            return nil unless text.start_with?('[')
+          # Scans +text+ from +index+ for the "]:" that closes a reference
+          # label. Returns the position of the "]" and nil when it is found;
+          # nil and nil when the label can never close; or nil and the index
+          # to resume from when +text+ runs out first, so that a caller adding
+          # more lines need not rescan what it has already seen.
+          def find_reference_label_end(text, index = 1)
+            return [nil, nil] unless text.start_with?('[')
 
-            index = 1
             while index < text.length
               char = text[index, 1]
               if char == '\\'
                 index += 2
                 next
               end
-              return nil if char == '['
-              return index if char == ']' && text[index + 1, 1] == ':'
+              return [nil, nil] if char == '['
+              if char == ']'
+                # A "]" at the very end may be closed by a ":" on the next line.
+                return [nil, index] if index + 1 == text.length
+                return [index, nil] if text[index + 1, 1] == ':'
+              end
 
               index += 1
             end
 
-            nil
+            [nil, index]
           end
 
           def contains_nested_link?(label, placeholders)
