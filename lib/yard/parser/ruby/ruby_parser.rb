@@ -131,7 +131,8 @@ module YARD
         REV_MAPPINGS = {}
 
         AST_TOKENS = [:CHAR, :backref, :const, :cvar, :gvar, :heredoc_end, :ident,
-          :int, :float, :ivar, :label, :period, :regexp_end, :tstring_content, :backtick]
+          :int, :float, :rational, :imaginary, :ivar, :label, :period, :regexp_end,
+          :tstring_content, :backtick]
 
         COMMENT_SKIP_NODE_TYPES = [
           :comment,
