@@ -67,3 +67,17 @@ class A
     def mnot; end
   end
 end
+
+class B
+  class << self
+    if true
+      def s; end
+    else
+      def snot; end
+    end
+
+    unless false
+      def t; end
+    end
+  end
+end

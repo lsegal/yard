@@ -54,6 +54,14 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}ClassCon
     expect(Registry.at('A#mnot').visibility).to eq :private
   end
 
+  it "keeps the class scope of a condition inside class << self" do
+    expect(Registry.at('B.s')).not_to be_nil
+    expect(Registry.at('B.t')).not_to be_nil
+    expect(Registry.at('B#s')).to be_nil
+    expect(Registry.at('B#t')).to be_nil
+    expect(Registry.at('B.snot')).to be_nil
+  end
+
   it "does not fail on complex conditions" do
     expect(log).not_to receive(:warn)
     expect(log).not_to receive(:error)
