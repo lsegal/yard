@@ -727,6 +727,27 @@ return if foo && foo in []
       end
     end if RUBY_VERSION >= '3.'
 
+    it "provides correct source range for aref after an array literal" do
+      code = <<-RUBY
+LIST = [1, 2]
+EMPTY = []
+NESTED = [[3], *LIST]
+VALUE = LIST[0]
+      RUBY
+
+      ast = YARD::Parser::Ruby::RubyParser.new(code, nil).parse.root
+      aref_node = nil
+      ast.traverse do |node|
+        if node.type == :aref
+          aref_node = node
+          break
+        end
+      end
+
+      expect(aref_node).not_to be_nil
+      expect(code[aref_node.source_range]).to eq('LIST[0]')
+    end
+
     it "provides correct source range for aref after array pattern deconstruction" do
       code = <<-RUBY
 class Foo

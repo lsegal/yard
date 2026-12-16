@@ -422,8 +422,14 @@ module YARD
           AstNode.new(:aref_field, args, :char => sr, :line => lr)
         end
 
+        PERCENT_LITERAL_TYPES = [:words_literal, :qwords_literal,
+                                 :symbols_literal, :qsymbols_literal].freeze
+
         def on_array(other)
           node = AstNode.node_class_for(:array).new(:array, [other])
+          # Every "]" is queued for the aref that closes it. An array literal
+          # never reports one, so drop its entry or the next aref gets the wrong end.
+          (@map[:aref] ||= []).shift unless other && PERCENT_LITERAL_TYPES.include?(other.type)
           map = @map[MAPPINGS[node.type]] if other.nil? || other.type == :list
           if map && !map.empty?
             lstart, sstart = *map.pop
