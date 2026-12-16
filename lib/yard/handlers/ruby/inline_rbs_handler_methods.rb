@@ -89,8 +89,16 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
     name = param.sub(/\A\*+/, '').chomp(':')
     rbs = "Array[#{rbs}]" if prefix == '*'
     rbs = "Hash[Symbol, #{rbs}]" if prefix == '**'
-    return true if name.empty? || obj.tags(:param).any? {|t| t.name == name }
-    obj.add_tag rbs_tag(:param, text, rbs, name)
+    return true if name.empty?
+
+    explicit = obj.tags(:param).find {|t| t.name == name }
+    if explicit
+      # Keep the explicit YARD types for documentation, with the RBS for
+      # tools that read it
+      explicit.rbs ||= rbs
+    else
+      obj.add_tag rbs_tag(:param, text, rbs, name)
+    end
     true
   end
 
@@ -108,7 +116,12 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
 
   # Adds a @return tag from an RBS type unless +obj+ has one.
   def add_rbs_return_tag(obj, text, rbs)
-    obj.add_tag rbs_tag(:return, text, rbs) unless obj.has_tag?(:return)
+    explicit = obj.tag(:return)
+    if explicit
+      explicit.rbs ||= rbs
+    else
+      obj.add_tag rbs_tag(:return, text, rbs)
+    end
     true
   end
 

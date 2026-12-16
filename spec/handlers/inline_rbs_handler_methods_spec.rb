@@ -100,7 +100,7 @@ RSpec.describe YARD::Handlers::Ruby::InlineRBSHandlerMethods do
       expect(Registry.at('A#maybe').tag(:yieldreturn).types).to eq ['Object']
     end
 
-    it "keeps explicit YARD tags over the annotations" do
+    it "keeps explicit YARD types and adds the annotations' RBS to them" do
       YARD.parse_string <<-RUBY
         class A
           # @param name [Symbol] explicit
@@ -111,8 +111,8 @@ RSpec.describe YARD::Handlers::Ruby::InlineRBSHandlerMethods do
         end
       RUBY
       obj = Registry.at('A#greet')
-      expect(obj.tags(:param).map {|t| tag_data(t) }).to eq [['param', 'name', ['Symbol'], nil, 'explicit']]
-      expect(obj.tags(:return).map(&:types)).to eq [['Symbol']]
+      expect(obj.tags(:param).map {|t| tag_data(t) }).to eq [['param', 'name', ['Symbol'], 'String', 'explicit']]
+      expect(obj.tags(:return).map {|t| [t.types, t.rbs] }).to eq [[['Symbol'], 'String']]
     end
 
     it "keeps the raw RBS of a type YARD writes differently" do
