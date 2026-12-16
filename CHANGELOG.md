@@ -1,5 +1,10 @@
 # main
 
+- Read inline RBS type comments (`# @rbs`, `#:`) in Ruby files into
+  `@param`, `@return`, `@yield` and `@overload` tags
+- Convert nested RBS types to YARD syntax (`Array[String]` becomes
+  `Array<String>`), and keep the original RBS on `Tag#rbs` when it differs
+
 # [0.9.47] - December 9th, 2026
 
 [0.9.47]: https://github.com/lsegal/yard/compare/v0.9.46...v0.9.47

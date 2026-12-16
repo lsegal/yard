@@ -2,6 +2,7 @@
 # Handles any constant assignment
 class YARD::Handlers::Ruby::ConstantHandler < YARD::Handlers::Ruby::Base
   include YARD::Handlers::Ruby::StructHandlerMethods
+  include YARD::Handlers::Ruby::InlineRBSHandlerMethods
   handles :assign
   namespace_only
 
@@ -29,7 +30,10 @@ class YARD::Handlers::Ruby::ConstantHandler < YARD::Handlers::Ruby::Base
       raise YARD::Parser::UndocumentableError, "constant for existing #{obj.type} #{obj}"
     else
       ensure_loaded! obj.parent
-      register ConstantObject.new(namespace, name) {|o| o.source = statement; o.value = value.strip }
+      obj = register ConstantObject.new(namespace, name) {|o| o.source = statement; o.value = value.strip }
+      rbs_type = trailing_rbs_type(statement.source_range.last)
+      # `#: class-alias` and `#: module-alias` name an alias, not a type.
+      apply_tag_types(obj, :return, rbs_type) unless rbs_type =~ /\A(?:class|module)-alias\b/
     end
   end
 

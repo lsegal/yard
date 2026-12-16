@@ -294,7 +294,83 @@ end
 
     it "handles nested generics in union" do
       expect(subject.rbs_type_to_yard_types('Array[String] | Hash[Symbol, Integer]')).to \
-        eq ['Array[String]', 'Hash[Symbol, Integer]']
+        eq ['Array<String>', 'Hash{Symbol => Integer}']
+    end
+
+    {
+      'Array[String]' => ['Array<String>'],
+      'Array[String?]' => ['Array<String, nil>'],
+      'Array[Hash[Symbol, untyped]]' => ['Array<Hash{Symbol => Object}>'],
+      '::Hash[String | Symbol, bool]' => ['::Hash{String, Symbol => Boolean}'],
+      'Enumerator[Integer, void]' => ['Enumerator<Integer, void>'],
+      'Result[Integer | String, Error]' => ['Result<Integer | String, Error>'],
+      'Array[String]?' => ['Array<String>', 'nil'],
+      '(A) | (B)' => ['A', 'B'],
+      '[Integer, String?]' => ['Array(Integer, String | nil)'],
+      '{ "unwrapped" => Hash[String, untyped] }' => ['Hash{"unwrapped" => Hash{String => Object}}'],
+      '{ name: String, ?age: Integer? }' => ['Hash{:name => String; :age => Integer, nil}'],
+      '^(Integer) -> String' => ['Proc'],
+      'singleton(Foo)' => ['Class<Foo>'],
+      '_Each[String] & Comparable' => ['_Each<String> & Comparable'],
+      '(A | B) & C' => ['[A | B] & C'],
+      'top' => ['Object']
+    }.each do |rbs, yard|
+      it "converts #{rbs} to YARD syntax" do
+        expect(subject.rbs_type_to_yard_types(rbs)).to eq yard
+        expect { YARD::Tags::TypesExplainer.explain!(*yard) }.not_to raise_error
+      end
+    end
+  end
+
+  describe "raw RBS storage" do
+    it "keeps the RBS type on a tag whose YARD types read differently" do
+      parse_rbs <<-RBS
+class Foo
+  def names: (Hash[String, untyped] opts) -> Array[String]?
+end
+      RBS
+      obj = Registry.at('Foo#names')
+      expect(obj.tag(:param).types).to eq ['Hash{String => Object}']
+      expect(obj.tag(:param).rbs).to eq 'Hash[String, untyped]'
+      expect(obj.tag(:return).types).to eq ['Array<String>', 'nil']
+      expect(obj.tag(:return).rbs).to eq 'Array[String]?'
+    end
+
+    it "keeps no RBS type when it reads the same in YARD" do
+      parse_rbs <<-RBS
+class Foo
+  def name: (Integer index) -> String
+end
+      RBS
+      obj = Registry.at('Foo#name')
+      expect(obj.tag(:param).rbs).to be nil
+      expect(obj.tag(:return).rbs).to be nil
+    end
+
+    it "keeps the RBS types of block parameters and block returns" do
+      parse_rbs <<-RBS
+class Foo
+  def each: () { (Array[String] item) -> bool } -> void
+end
+      RBS
+      obj = Registry.at('Foo#each')
+      expect(obj.tag(:yieldparam).rbs).to eq 'Array[String]'
+      expect(obj.tag(:yieldreturn).types).to eq ['Boolean']
+      expect(obj.tag(:yieldreturn).rbs).to eq 'bool'
+    end
+
+    it "keeps the RBS method type on an @overload and its tags" do
+      parse_rbs <<-RBS
+class Foo
+  def fetch: (Integer index) -> String
+           | (Array[Integer] indexes) -> Array[String]
+end
+      RBS
+      overload = Registry.at('Foo#fetch').tags(:overload).last
+      expect(overload.rbs).to eq '(Array[Integer] indexes) -> Array[String]'
+      expect(overload.tag(:param).types).to eq ['Array<Integer>']
+      expect(overload.tag(:param).rbs).to eq 'Array[Integer]'
+      expect(overload.tag(:return).rbs).to eq 'Array[String]'
     end
   end
 end
