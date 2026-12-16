@@ -1,5 +1,8 @@
 # main
 
+- Fix a method or constant being dropped when it uses a rational or imaginary
+  literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
+
 # [0.9.47] - December 9th, 2026
 
 [0.9.47]: https://github.com/lsegal/yard/compare/v0.9.46...v0.9.47
