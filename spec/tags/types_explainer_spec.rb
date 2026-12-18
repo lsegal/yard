@@ -227,6 +227,14 @@ RSpec.describe YARD::Tags::TypesExplainer do
       expect(parse("_A::B::_C").first.name).to eq "_A::B::_C"
     end
 
+    it "parses a path reference name ending in an RBS type alias" do
+      type = parse("RBS::Types::t")
+      expect(type.size).to eq 1
+      expect(type.first.name).to eq "RBS::Types::t"
+      expect(parse("::Foo::bar").first.name).to eq "::Foo::bar"
+      expect(parse("Array<A::b>").first.types.first.name).to eq "A::b"
+    end
+
     it "parses a list of simple names" do
       type = parse("A, B::C, D, E")
       expect(type.size).to eq 4

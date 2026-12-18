@@ -1,5 +1,8 @@
 # main
 
+- Fix type parser rejecting namespaced RBS type alias names such as
+  `RBS::Types::t`
+
 # [0.9.47] - December 9th, 2026
 
 [0.9.47]: https://github.com/lsegal/yard/compare/v0.9.46...v0.9.47
