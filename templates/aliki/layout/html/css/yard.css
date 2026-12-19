@@ -190,6 +190,86 @@ main .source_code .lines {
 	text-align: right;
 }
 
+/*
+ * Syntax highlighting: YARD's token classes in the colors that Aliki gives to
+ * RDoc's ruby-* classes. The "tstring" wrapper itself must not be colored, it
+ * is not always closed (e.g. for quoted hash keys).
+ */
+main pre.code .kw {
+	color: var(--code-red);
+}
+
+main pre.code .const,
+main pre.code .ivar,
+main pre.code .symbol,
+main pre.code .label,
+main pre.code .label_end,
+main pre.code .int,
+main pre.code .float,
+main pre.code .rational,
+main pre.code .imaginary,
+main pre.code .qsymbols_beg,
+main pre.code .symbols_beg {
+	color: var(--code-orange);
+}
+
+main pre.code .identifier,
+main pre.code .cvar,
+main pre.code .gvar,
+main pre.code .backref {
+	color: var(--code-blue);
+}
+
+main pre.code .op,
+main pre.code .tlambda,
+main pre.code .CHAR,
+main pre.code .backtick,
+main pre.code .tstring_beg,
+main pre.code .tstring_content,
+main pre.code .tstring_end,
+main pre.code .qwords_beg,
+main pre.code .words_beg,
+main pre.code .heredoc_beg,
+main pre.code .heredoc_end,
+main pre.code .embexpr_beg,
+main pre.code .embexpr_end,
+main pre.code .embvar {
+	color: var(--code-green);
+}
+
+main pre.code .regexp_beg,
+main pre.code .regexp_end,
+main pre.code .tstring:has(> .regexp_beg) > .tstring_content,
+main pre.code .tstring:has(> .regexp_beg) > .embexpr_beg,
+main pre.code .tstring:has(> .regexp_beg) > .embexpr_end {
+	color: var(--code-purple);
+}
+
+main pre.code .comment,
+main pre.code .embdoc_beg,
+main pre.code .embdoc,
+main pre.code .embdoc_end {
+	color: var(--color-neutral-500);
+	font-style: italic;
+}
+
+[data-theme="dark"] main pre.code .comment,
+[data-theme="dark"] main pre.code .embdoc_beg,
+[data-theme="dark"] main pre.code .embdoc,
+[data-theme="dark"] main pre.code .embdoc_end {
+	color: var(--color-neutral-400);
+}
+
+/* Links inside highlighted code keep the color of their token */
+main pre.code .object_link a {
+	color: inherit;
+	text-decoration-color: var(--color-border-emphasis);
+}
+
+main pre.code .object_link a:hover {
+	text-decoration-color: currentcolor;
+}
+
 main .inheritanceTree,
 main .summary_toggle,
 main .constants_summary_toggle {
