@@ -72,4 +72,42 @@ RSpec.describe "Aliki HTML template" do
       )
     )
   end
+
+  it "links toplevel methods to the toplevel namespace page from file pages" do
+    YARD.parse_string "def top_helper; end"
+    serializer = AlikiStringSerializer.new
+    readme = CodeObjects::ExtraFileObject.new('README', '# Readme')
+
+    Templates::Engine.generate [Registry.root] + Registry.all(:class),
+                               :serializer => serializer,
+                               :template => :aliki,
+                               :format => :html,
+                               :readme => readme,
+                               :files => [readme]
+
+    %w(index.html file.README.html).each do |page|
+      expect(serializer.output[page]).to include(
+        '<a href="top-level-namespace.html#top_helper-instance_method">top_helper</a>'
+      )
+    end
+    expect(serializer.output['top-level-namespace.html']).to include(
+      '<a href="#top_helper-instance_method">top_helper</a>'
+    )
+    expect(serializer.output['A.html']).to include('<a href="#foo-instance_method">foo</a>')
+  end
+
+  it "ships the script that toggles the class hierarchy" do
+    YARD.parse_string "class B < A; end"
+    serializer = AlikiStringSerializer.new
+
+    Templates::Engine.generate Registry.all(:class),
+                               :serializer => serializer,
+                               :template => :aliki,
+                               :format => :html,
+                               :files => []
+
+    expect(serializer.output['js/yard.js']).to include('.inheritanceTree')
+    expect(serializer.output['B.html']).to include('src="js/yard.js"')
+    expect(serializer.output['B.html']).to include('class="inheritanceTree"')
+  end
 end

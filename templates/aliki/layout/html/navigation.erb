@@ -28,7 +28,7 @@
         </summary>
         <ul class="nav-list" role="directory">
           <% methods.each do |method| %>
-            <li><a href="#<%= anchor_for(method) %>"><%= h(method.name) %></a></li>
+            <li><a href="<%= aliki_nav_method_url(method) %>"><%= h(method.name) %></a></li>
           <% end %>
         </ul>
       </details>

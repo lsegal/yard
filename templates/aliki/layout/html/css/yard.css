@@ -6,6 +6,31 @@
  * replacing YARD's object rendering pipeline.
  */
 
+/*
+ * RDoc search snippets are HTML paragraphs, YARD's are plain text, so the
+ * spacing has to come from the result item instead of from the paragraph.
+ */
+header.top-navbar #search-field,
+header.top-navbar #search-results-desktop {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+header.top-navbar .search-results li {
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+}
+
+header.top-navbar .search-results .search-match {
+	margin: 0;
+}
+
+header.top-navbar .search-results .search-snippet {
+	margin-top: var(--space-1);
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-sm);
+}
+
 main .box_info,
 main .docstring,
 main .tags,
@@ -143,10 +168,70 @@ main .constants_summary_toggle {
 	font-weight: var(--font-weight-normal);
 }
 
+main .inheritanceTree {
+	margin-left: var(--space-2);
+}
+
+/* Class hierarchy: a vertical chain from the root class to the current one */
 main .fullTree {
-	margin-top: var(--space-2);
+	display: none;
+	margin: 0 0 var(--space-2);
+	padding: 0;
 	color: var(--color-text-secondary);
-	font-size: var(--font-size-sm);
+	list-style: none;
+}
+
+main .showAll .fullTree {
+	display: block;
+}
+
+main .showAll .inheritName {
+	display: none;
+}
+
+main .showAll .inheritanceTree {
+	margin-left: 0;
+}
+
+main .fullTree li {
+	position: relative;
+	margin: 0;
+	padding: 0 0 var(--space-2) var(--space-5);
+	line-height: 1.5;
+}
+
+/* Connector line, drawn from each dot down to the next one */
+main .fullTree li:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	top: 0.75em;
+	bottom: -0.75em;
+	left: 4px;
+	border-left: 1px solid var(--color-border-default);
+}
+
+main .fullTree li::after {
+	content: "";
+	position: absolute;
+	top: calc(0.75em - 4px);
+	left: 0;
+	box-sizing: border-box;
+	width: 9px;
+	height: 9px;
+	border: 1px solid var(--color-border-emphasis);
+	border-radius: 50%;
+	background: var(--color-background-primary);
+}
+
+main .fullTree li:last-child {
+	padding-bottom: 0;
+	color: var(--color-text-primary);
+	font-weight: var(--font-weight-semibold);
+}
+
+main .fullTree li:last-child::after {
+	border-color: var(--color-accent-primary);
+	background: var(--color-accent-primary);
 }
 
 main .method-detail h3.signature {

@@ -28,6 +28,7 @@ def javascripts
     js/c_highlighter.js
     js/bash_highlighter.js
     js/aliki.js
+    js/yard.js
   ]
 end
 
@@ -75,4 +76,12 @@ def aliki_nav_methods(scope)
   run_verifier(methods).
     select {|method| method.scope == scope }.
     sort_by {|method| method.name.to_s }
+end
+
+# File pages (including the README index) list the methods of the namespace
+# they belong to, but the method details live on that namespace's own page.
+def aliki_nav_method_url(method)
+  return url_for(method) if defined?(@file) && @file
+
+  "##{urlencode(anchor_for(method))}"
 end
