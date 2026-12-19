@@ -110,4 +110,18 @@ RSpec.describe "Aliki HTML template" do
     expect(serializer.output['B.html']).to include('src="js/yard.js"')
     expect(serializer.output['B.html']).to include('class="inheritanceTree"')
   end
+
+  it "ships the script that collapses the summaries" do
+    YARD.parse_string "class A; FOO = 1; end"
+    serializer = AlikiStringSerializer.new
+
+    Templates::Engine.generate Registry.all(:class),
+                               :serializer => serializer,
+                               :template => :aliki,
+                               :format => :html,
+                               :files => []
+
+    expect(serializer.output['js/yard.js']).to include('".summary_toggle"', '".constants_summary_toggle"')
+    expect(serializer.output['A.html']).to include('class="summary_toggle"', 'class="constants_summary_toggle"')
+  end
 end

@@ -130,6 +130,35 @@ main .constants dd {
 	margin-left: 0;
 }
 
+/* Collapsed summaries: only the names, side by side */
+main .summary.compact,
+main .constants.compact {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+main .constants.compact {
+	gap: var(--space-2) var(--space-5);
+}
+
+main .summary.compact li {
+	margin: 0;
+	padding: var(--space-1) var(--space-3);
+}
+
+main .constants.compact dt {
+	margin: 0;
+}
+
+main .summary.compact .summary_desc,
+main .summary.compact .summary_detail,
+main .summary.compact .note,
+main .constants.compact dt > *,
+main .constants.compact dd {
+	display: none;
+}
+
 main .method-detail .docstring,
 main .method-detail .tags {
 	margin-block: var(--space-4) 0;
