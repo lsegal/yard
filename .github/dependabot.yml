@@ -9,3 +9,18 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before proposing a new release, so compromised versions are
+    # usually yanked before Dependabot picks them up.
+    cooldown:
+      default-days: 7
+    # Batch minor and patch updates into one PR per run. Major updates are not
+    # grouped and get their own PRs for manual review.
+    groups:
+      bundler-minor-and-patch:
+        update-types:
+          - minor
+          - patch
