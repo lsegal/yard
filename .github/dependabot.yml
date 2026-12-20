@@ -5,8 +5,8 @@
 #
 # Patch/minor updates are grouped into one PR and auto-merged by the
 # "Dependabot auto-merge" job in .github/workflows/ci.yml once CI passes.
-# Major updates stay ungrouped for manual review. The 7-day cooldown gives
-# compromised releases time to be yanked before an auto-mergeable PR exists.
+# Major updates stay ungrouped for manual review, and PRs touching
+# .github/workflows/ (every github-actions update) are never auto-merged.
 
 version: 2
 updates:
@@ -17,7 +17,22 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      github-actions:
+      github-actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before proposing a new release, so compromised versions are
+    # usually yanked before Dependabot picks them up.
+    cooldown:
+      default-days: 7
+    # Batch minor and patch updates into one PR per run. Major updates are not
+    # grouped and get their own PRs for manual review.
+    groups:
+      bundler-minor-and-patch:
         update-types:
           - minor
           - patch
