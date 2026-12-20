@@ -2,6 +2,11 @@
 # package ecosystems to update and where the package manifests are located.
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+#
+# Patch/minor updates are grouped into one PR and auto-merged by the
+# "Dependabot auto-merge" job in .github/workflows/ci.yml once CI passes.
+# Major updates stay ungrouped for manual review, and PRs touching
+# .github/workflows/ (every github-actions update) are never auto-merged.
 
 version: 2
 updates:
@@ -9,6 +14,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: bundler
     directory: /
     schedule:
