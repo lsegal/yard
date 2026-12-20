@@ -69,7 +69,14 @@ module YARD
       # @return [Array<String>] an array of options parsed from .yardopts
       def yardopts(file = options_file)
         return [] unless use_yardopts_file
-        File.read_binary(file).shell_split
+        # Read as UTF-8 so a non-ASCII value like --title can be rendered
+        # alongside UTF-8 text. A file that isn't valid UTF-8 is split as
+        # binary, as it always was.
+        contents = File.read_binary(file)
+        contents = contents.dup if contents.frozen?
+        contents.force_encoding(Encoding::UTF_8)
+        contents.force_encoding(Encoding::BINARY) unless contents.valid_encoding?
+        contents.shell_split
       rescue Errno::ENOENT
         []
       end

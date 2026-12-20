@@ -217,6 +217,23 @@ RSpec.describe YARD::CLI::Yardoc do
       expect(@yardoc.options.title).to eq "Foo Bar"
     end
 
+    it "reads a UTF-8 --title in .yardopts as UTF-8" do
+      expect(File).to receive(:read_binary).with("test").and_return("--title \"Foo \u2014 Bar\"".b)
+      @yardoc.options_file = "test"
+      @yardoc.use_yardopts_file = true
+      @yardoc.run
+      expect(@yardoc.options.title).to eq "Foo \u2014 Bar"
+      expect(@yardoc.options.title.encoding).to eq Encoding::UTF_8
+    end
+
+    it "still reads a .yardopts that is not valid UTF-8" do
+      expect(File).to receive(:read_binary).with("test").and_return("--title \"Caf\xE9\"".b)
+      @yardoc.options_file = "test"
+      @yardoc.use_yardopts_file = true
+      @yardoc.run
+      expect(@yardoc.options.title).to eq "Caf\xE9".b
+    end
+
     it "aliases --main to the --readme flag" do
       Dir.chdir(File.join(File.dirname(__FILE__), '..', '..')) do
         @yardoc.parse_arguments('--main', 'README.md')
