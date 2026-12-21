@@ -8,6 +8,11 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}Constant
     expect(Registry.at("A::B::SOMECONSTANT").source).to eq "SOMECONSTANT= \"hello\""
   end
 
+  it "parses constants with rational and imaginary literal values" do
+    expect(Registry.at("RATIONAL_CONSTANT").value).to eq "1.5r"
+    expect(Registry.at("IMAGINARY_CONSTANT").value).to eq "2i"
+  end
+
   it "only parses valid constants" do
     expect(Registry.at("A::B::notaconstant")).to be nil
   end
