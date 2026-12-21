@@ -1,5 +1,8 @@
 # main
 
+- Fix method redefinition warnings when a plugin replaces an existing tag with
+  a custom tag class (#1748)
+
 # [0.9.47] - December 9th, 2026
 
 [0.9.47]: https://github.com/lsegal/yard/compare/v0.9.46...v0.9.47
