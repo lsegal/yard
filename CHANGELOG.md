@@ -1,5 +1,7 @@
 # main
 
+- Fix a method or constant being dropped when it uses a rational or imaginary
+  literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
 - Fix `yard doc` crashing with an encoding error when `.yardopts` contains
   non-ASCII text, such as a `--title` with an em dash (#1753)
 
