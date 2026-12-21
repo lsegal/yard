@@ -6,6 +6,8 @@
   `Array<String>`), and keep the original RBS on `Tag#rbs` when it differs
 - Fix a method or constant being dropped when it uses a rational or imaginary
   literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
+- Fix method redefinition warnings when a plugin replaces an existing tag with
+  a custom tag class (#1748)
 - Fix type parser rejecting namespaced RBS type alias names such as
   `RBS::Types::t`
 
