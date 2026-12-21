@@ -10,6 +10,8 @@
   a custom tag class (#1748)
 - Fix type parser rejecting namespaced RBS type alias names such as
   `RBS::Types::t`
+- Fix `yard doc` crashing with an encoding error when `.yardopts` contains
+  non-ASCII text, such as a `--title` with an em dash (#1753)
 
 # [0.9.47] - December 9th, 2026
 
