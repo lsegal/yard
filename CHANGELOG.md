@@ -8,6 +8,8 @@
   literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
 - Fix method redefinition warnings when a plugin replaces an existing tag with
   a custom tag class (#1748)
+- Fix type parser rejecting namespaced RBS type alias names such as
+  `RBS::Types::t`
 - Fix `yard doc` crashing with an encoding error when `.yardopts` contains
   non-ASCII text, such as a `--title` with an em dash (#1753)
 

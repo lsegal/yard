@@ -249,7 +249,7 @@ module YARD
           :fixed_collection_end => /\)/,
           :group_start => /\[/,
           :group_end => /\]/,
-          :type_name => /#{ISEP}#{METHODNAMEMATCH}|(?:(?:#{NSEPQ}\s*)?_?#{CONSTANTMATCH})+|#{LITERALMATCH}|\w+/,
+          :type_name => /#{ISEP}#{METHODNAMEMATCH}|(?:(?:#{NSEPQ}\s*)?_?#{CONSTANTMATCH})+(?:#{NSEPQ}\s*[a-z]\w*)?|#{LITERALMATCH}|\w+/,
           :symbol => /:#{METHODNAMEMATCH}/,
           :type_next => /[,]/,
           :intersect => /&/,
