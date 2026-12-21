@@ -4,6 +4,8 @@
   `@param`, `@return`, `@yield` and `@overload` tags
 - Convert nested RBS types to YARD syntax (`Array[String]` becomes
   `Array<String>`), and keep the original RBS on `Tag#rbs` when it differs
+- Fix a method or constant being dropped when it uses a rational or imaginary
+  literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
 
 # [0.9.47] - December 9th, 2026
 

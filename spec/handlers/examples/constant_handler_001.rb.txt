@@ -41,3 +41,6 @@ A::NestedCompactData = Data.define(:b, :c)
 MyDataWithMethods = Data.define(:c, :d) do
   def foo; end
 end
+
+RATIONAL_CONSTANT = 1.5r
+IMAGINARY_CONSTANT = 2i
