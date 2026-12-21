@@ -1,5 +1,8 @@
 # main
 
+- Fix `yard doc` crashing with an encoding error when `.yardopts` contains
+  non-ASCII text, such as a `--title` with an em dash (#1753)
+
 # [0.9.47] - December 9th, 2026
 
 [0.9.47]: https://github.com/lsegal/yard/compare/v0.9.46...v0.9.47
