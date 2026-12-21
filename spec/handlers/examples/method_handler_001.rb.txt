@@ -38,6 +38,7 @@ end
 
   def ` param; end
   def /(x = File.new('x', 'w'), y = 2) end
+  def numeric_defaults(r = 1r, c = 2i, rc = 3.5ri) end
   def |; end; def =~ ()
   def -@; end;
   def d_splat(reg, **opts); end
