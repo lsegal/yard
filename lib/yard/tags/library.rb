@@ -156,6 +156,7 @@ module YARD
         #   creating the tag or the name of the class to directly create a tag for
         def define_tag(label, tag, meth = nil)
           tag_meth = tag_method_name(tag)
+          undef_method(tag_meth) if method_defined?(tag_meth)
           if meth.is_a?(Class) && Tag > meth
             class_eval(<<-eof, __FILE__, __LINE__ + 1)
               def #{tag_meth}(text)
@@ -164,7 +165,6 @@ module YARD
             eof
           else
             class_eval(<<-eof, __FILE__, __LINE__ + 1)
-              begin; undef #{tag_meth}; rescue NameError; end
               def #{tag_meth}(text)
                 send_to_factory(#{tag.inspect}, #{meth.inspect}, text)
               end
@@ -499,6 +499,21 @@ module YARD
       #   #   returned.
       #   def find(query) end
       define_tag "Returns",            :return,      :with_types
+
+      # Gives an inline RBS type, in the syntax the +rbs+ gem reads from
+      # Ruby comments. YARD builds the matching @param, @return, @yield,
+      # @yieldparam, @yieldreturn or @overload tags from it, unless the
+      # object already has them.
+      #
+      # @example
+      #   # @rbs name: String -- the name to greet
+      #   # @rbs return: String
+      #   def greet(name) end
+      # @example A method type
+      #   # @rbs (Integer) -> Integer
+      #   #    | (Float) -> Float
+      #   def double(n) end
+      define_tag "RBS Type",           :rbs
 
       # "See Also" references for an object. Accepts URLs or
       # other code objects with an optional description at the end.

@@ -3,10 +3,10 @@
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 #
-# Patch/minor updates are grouped into one PR and auto-merged by the
-# "Dependabot auto-merge" job in .github/workflows/ci.yml once CI passes.
-# Major updates stay ungrouped for manual review, and PRs touching
-# .github/workflows/ (every github-actions update) are never auto-merged.
+# Every update (patch, minor and major, including github-actions updates that
+# touch .github/workflows/) is auto-merged by the "Dependabot auto-merge" job
+# in .github/workflows/ci.yml once CI passes. Patch/minor updates are grouped
+# into one PR; major updates stay ungrouped as individual PRs.
 
 version: 2
 updates:
@@ -30,7 +30,7 @@ updates:
     cooldown:
       default-days: 7
     # Batch minor and patch updates into one PR per run. Major updates are not
-    # grouped and get their own PRs for manual review.
+    # grouped and get their own PRs, which are auto-merged like the rest.
     groups:
       bundler-minor-and-patch:
         update-types:

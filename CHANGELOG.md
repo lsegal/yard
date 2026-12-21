@@ -1,7 +1,13 @@
 # main
 
+- Read inline RBS type comments (`# @rbs`, `#:`) in Ruby files into
+  `@param`, `@return`, `@yield` and `@overload` tags
+- Convert nested RBS types to YARD syntax (`Array[String]` becomes
+  `Array<String>`), and keep the original RBS on `Tag#rbs` when it differs
 - Fix a method or constant being dropped when it uses a rational or imaginary
   literal (`1r`, `2i`, `1.5ri`) in a default argument or a value
+- Fix method redefinition warnings when a plugin replaces an existing tag with
+  a custom tag class (#1748)
 - Fix `yard doc` crashing with an encoding error when `.yardopts` contains
   non-ASCII text, such as a `--title` with an em dash (#1753)
 
