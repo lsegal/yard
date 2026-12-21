@@ -43,6 +43,10 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}MethodHa
     expect(P('Foo#/').parameters).to eq [['x', "File.new('x', 'w')"], ['y', '2']]
   end
 
+  it "handles rational and imaginary literals as default values" do
+    expect(P('Foo#numeric_defaults').parameters).to eq [['r', '1r'], ['c', '2i'], ['rc', '3.5ri']]
+  end
+
   it "handles multiline parameters" do
     YARD.parse_string <<-EOF
       class Bar
