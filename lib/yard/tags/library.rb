@@ -500,6 +500,21 @@ module YARD
       #   def find(query) end
       define_tag "Returns",            :return,      :with_types
 
+      # Gives an inline RBS type, in the syntax the +rbs+ gem reads from
+      # Ruby comments. YARD builds the matching @param, @return, @yield,
+      # @yieldparam, @yieldreturn or @overload tags from it, unless the
+      # object already has them.
+      #
+      # @example
+      #   # @rbs name: String -- the name to greet
+      #   # @rbs return: String
+      #   def greet(name) end
+      # @example A method type
+      #   # @rbs (Integer) -> Integer
+      #   #    | (Float) -> Float
+      #   def double(n) end
+      define_tag "RBS Type",           :rbs
+
       # "See Also" references for an object. Accepts URLs or
       # other code objects with an optional description at the end.
       # Note that the URL or object will be automatically linked by

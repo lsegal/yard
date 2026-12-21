@@ -78,6 +78,7 @@ module YARD
       autoload :MethodHandler,      __p('handlers/rbs/method_handler')
       autoload :MixinHandler,       __p('handlers/rbs/mixin_handler')
       autoload :NamespaceHandler,   __p('handlers/rbs/namespace_handler')
+      autoload :SignatureTagMethods, __p('handlers/rbs/signature_tag_methods')
       autoload :VisibilityHandler,  __p('handlers/rbs/visibility_handler')
     end
 
@@ -139,6 +140,7 @@ module YARD
       autoload :DSLHandlerMethods,        __p('handlers/ruby/dsl_handler_methods')
       autoload :ExceptionHandler,         __p('handlers/ruby/exception_handler')
       autoload :ExtendHandler,            __p('handlers/ruby/extend_handler')
+      autoload :InlineRBSHandlerMethods,  __p('handlers/ruby/inline_rbs_handler_methods')
       autoload :MethodHandler,            __p('handlers/ruby/method_handler')
       autoload :MethodConditionHandler,   __p('handlers/ruby/method_condition_handler')
       autoload :MixinHandler,             __p('handlers/ruby/mixin_handler')

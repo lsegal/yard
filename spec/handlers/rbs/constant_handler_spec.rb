@@ -48,6 +48,17 @@ end
     expect(obj.tag(:return).types).to include('Integer', 'String')
   end
 
+  it "keeps the RBS type of a constant when it reads differently" do
+    parse_rbs <<-RBS
+class Foo
+  NAMES: Array[String]
+end
+    RBS
+    obj = Registry.at('Foo::NAMES')
+    expect(obj.tag(:return).types).to eq ['Array<String>']
+    expect(obj.tag(:return).rbs).to eq 'Array[String]'
+  end
+
   it "parses constants without space after colon" do
     parse_rbs <<-RBS
 class Foo
