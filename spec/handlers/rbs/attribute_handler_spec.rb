@@ -150,6 +150,17 @@ end
     expect(Registry.at('Foo#nickname').tag(:return).types).to eq ['String', 'nil']
   end
 
+  it "keeps the RBS type of an attribute when it reads differently" do
+    parse_rbs <<-RBS
+class Foo
+  attr_accessor tags: Array[String]
+end
+    RBS
+    expect(Registry.at('Foo#tags').tag(:return).types).to eq ['Array<String>']
+    expect(Registry.at('Foo#tags').tag(:return).rbs).to eq 'Array[String]'
+    expect(Registry.at('Foo#tags=').tag(:param).rbs).to eq 'Array[String]'
+  end
+
   it "parses attr declarations without space after colon" do
     parse_rbs <<-RBS
 class Foo

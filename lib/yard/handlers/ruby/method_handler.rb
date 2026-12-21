@@ -2,6 +2,7 @@
 # Handles a method definition
 class YARD::Handlers::Ruby::MethodHandler < YARD::Handlers::Ruby::Base
   include YARD::Handlers::Common::MethodHandler
+  include YARD::Handlers::Ruby::InlineRBSHandlerMethods
 
   handles :def, :defs
 
@@ -24,6 +25,7 @@ class YARD::Handlers::Ruby::MethodHandler < YARD::Handlers::Ruby::Base
       o.explicit = true
       o.parameters = args
     end
+    apply_inline_rbs_method(obj)
 
     # delete any aliases referencing old method
     nobj.aliases.each do |aobj, name|

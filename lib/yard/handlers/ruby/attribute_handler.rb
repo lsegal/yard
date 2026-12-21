@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # Handles +attr_*+ statements in modules/classes
 class YARD::Handlers::Ruby::AttributeHandler < YARD::Handlers::Ruby::Base
+  include YARD::Handlers::Ruby::InlineRBSHandlerMethods
+
   handles method_call(:attr)
   handles method_call(:attr_reader)
   handles method_call(:attr_writer)
@@ -12,6 +14,7 @@ class YARD::Handlers::Ruby::AttributeHandler < YARD::Handlers::Ruby::Base
     read = true
     write = false
     params = statement.parameters(false).dup
+    rbs_type = trailing_rbs_type(statement.source_range.last)
 
     # Change read/write based on attr_reader/writer/accessor
     case statement.method_name(true)
@@ -49,6 +52,11 @@ class YARD::Handlers::Ruby::AttributeHandler < YARD::Handlers::Ruby::Base
           o.signature ||= src
           register(o)
           o.docstring = doc if o.docstring.blank?(false)
+          if type == :write
+            apply_tag_types(o, :param, rbs_type, 'value')
+          else
+            apply_tag_types(o, :return, rbs_type)
+          end
 
           # Register the object explicitly.
           # Use o.scope rather than scope: register() may have changed o.scope

@@ -29,6 +29,12 @@ module YARD
       # @return [CodeObjects::Base] the associated object
       attr_accessor :object
 
+      # @return [String] the RBS type or method type this tag was built
+      #   from, when it reads differently from the tag's {#types}
+      # @return [nil] if the tag was not built from RBS, or its RBS type
+      #   reads the same as its {#types}
+      attr_accessor :rbs
+
       # Creates a new tag object with a tag name and text. Optionally, formally declared types
       # and a key name can be specified.
       #
