@@ -25,6 +25,10 @@ module YARD
       # @return [Boolean] whether code blocks should be syntax highlighted
       default_attr :highlight, true
 
+      # @return [Boolean] whether to cache object lookups while generating output.
+      #   Only safe if templates and plugins do not change the registry.
+      default_attr :cache_lookups, false
+
       # @return [Class] the markup provider class for the markup format
       attr_accessor :markup_provider
 

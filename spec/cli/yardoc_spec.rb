@@ -934,4 +934,12 @@ RSpec.describe YARD::CLI::Yardoc do
       end
     end
   end
+
+  describe '--cache-lookups' do
+    it 'turns on lookup caching' do
+      @yardoc.parse_arguments('--cache-lookups')
+      expect(@yardoc.options.cache_lookups).to be true
+    end
+  end
+
 end

@@ -638,6 +638,11 @@ module YARD
           options.highlight = false
         end
 
+        opts.on('--cache-lookups', "Faster generation for large projects. Unsafe",
+                                   "  if templates or plugins change the registry.") do
+          options.cache_lookups = true
+        end
+
         opts.on('--default-return TYPE', "Shown if method has no return type. ",
                                          "  (defaults to 'Object')") do |type|
           options.default_return = type
