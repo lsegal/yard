@@ -8,12 +8,18 @@ on:
 jobs:
   release_version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh release create
     steps:
-      - uses: actions/checkout@v6
-      - uses: lsegal/github-release-from-changelog-action@latest
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+      - uses: lsegal/github-release-from-changelog-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish RubyGem
-        uses: dawidd6/action-publish-gem@v1
-        with:
-          api_key: ${{secrets.RUBYGEMS_API_KEY}}
+        run: |
+          gem build yard.gemspec
+          gem push yard-*.gem
+        env:
+          GEM_HOST_API_KEY: ${{secrets.RUBYGEMS_API_KEY}}
