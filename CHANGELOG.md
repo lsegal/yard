@@ -12,6 +12,9 @@
   `RBS::Types::t`
 - Fix `yard doc` crashing with an encoding error when `.yardopts` contains
   non-ASCII text, such as a `--title` with an em dash (#1753)
+- Fix an index expression (`CONFIG[:key]`) losing its source when an array
+  literal appears earlier in the same file, which left constant values and
+  method default values empty
 
 # [0.9.47] - December 9th, 2026
 

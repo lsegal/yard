@@ -47,6 +47,17 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}MethodHa
     expect(P('Foo#numeric_defaults').parameters).to eq [['r', '1r'], ['c', '2i'], ['rc', '3.5ri']]
   end
 
+  it "handles an indexed default value after an array literal" do
+    YARD.parse_string <<-EOF
+      LIST = [1, 2]
+      class Baz
+        def indexed(a = LIST[0], b = {x: 1}[:x]); end
+      end
+    EOF
+
+    expect(P('Baz#indexed').parameters).to eq [['a', 'LIST[0]'], ['b', '{x: 1}[:x]']]
+  end
+
   it "handles multiline parameters" do
     YARD.parse_string <<-EOF
       class Bar
