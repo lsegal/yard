@@ -1,0 +1,366 @@
+/*
+ * YARD integration for the RDoc Aliki theme.
+ *
+ * The imported Aliki stylesheet targets RDoc's generated HTML. These selectors
+ * map YARD's default template fragments onto the same visual system without
+ * replacing YARD's object rendering pipeline.
+ */
+
+/*
+ * RDoc search snippets are HTML paragraphs, YARD's are plain text, so the
+ * spacing has to come from the result item instead of from the paragraph.
+ */
+header.top-navbar #search-field,
+header.top-navbar #search-results-desktop {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+header.top-navbar .search-results li {
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+}
+
+header.top-navbar .search-results .search-match {
+	margin: 0;
+}
+
+header.top-navbar .search-results .search-snippet {
+	margin-top: var(--space-1);
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-sm);
+}
+
+main .box_info,
+main .docstring,
+main .tags,
+main .summary,
+main .constants,
+main .method_details_list,
+main .attr_details {
+	margin-block: var(--space-6);
+}
+
+main .box_info {
+	padding: var(--space-4);
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-background-secondary);
+}
+
+main .box_info dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: var(--space-2) var(--space-4);
+	margin: 0;
+}
+
+main .box_info dl + dl {
+	margin-top: var(--space-3);
+}
+
+main .box_info dt {
+	color: var(--color-text-secondary);
+	font-weight: var(--font-weight-semibold);
+}
+
+main .summary {
+	display: grid;
+	gap: var(--space-3);
+	padding: 0;
+	list-style: none;
+}
+
+main .summary li {
+	padding: var(--space-4);
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-md);
+	background: var(--color-background-secondary);
+}
+
+main .summary_signature {
+	display: block;
+	font-family: var(--font-family-mono);
+	font-size: var(--font-size-sm);
+	font-weight: var(--font-weight-semibold);
+}
+
+main .summary_desc {
+	display: block;
+	margin-top: var(--space-2);
+	color: var(--color-text-secondary);
+}
+
+main .summary_desc .inline,
+main .summary_desc p {
+	display: inline;
+	margin: 0;
+}
+
+main .note.title {
+	display: inline-block;
+	margin-left: var(--space-2);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-sm);
+	background: var(--color-accent-subtle);
+	color: var(--color-accent-primary);
+	font-size: var(--font-size-xs);
+	font-weight: var(--font-weight-semibold);
+	text-transform: uppercase;
+}
+
+main .constants {
+	padding: var(--space-4);
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg);
+	background: var(--color-background-secondary);
+}
+
+main .constants dt {
+	margin-top: var(--space-4);
+	font-family: var(--font-family-mono);
+	font-weight: var(--font-weight-semibold);
+}
+
+main .constants dt:first-child {
+	margin-top: 0;
+}
+
+main .constants dd {
+	margin-left: 0;
+}
+
+/* Collapsed summaries: only the names, side by side */
+main .summary.compact,
+main .constants.compact {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+main .constants.compact {
+	gap: var(--space-2) var(--space-5);
+}
+
+main .summary.compact li {
+	margin: 0;
+	padding: var(--space-1) var(--space-3);
+}
+
+main .constants.compact dt {
+	margin: 0;
+}
+
+main .summary.compact .summary_desc,
+main .summary.compact .summary_detail,
+main .summary.compact .note,
+main .constants.compact dt > *,
+main .constants.compact dd {
+	display: none;
+}
+
+main .method-detail .docstring,
+main .method-detail .tags {
+	margin-block: var(--space-4) 0;
+}
+
+main .method-detail .docstring {
+	color: var(--color-text-primary);
+}
+
+main .method-detail .tags {
+	color: var(--color-text-secondary);
+}
+
+main .source_code {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+main .source_code td {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	vertical-align: top;
+}
+
+main .source_code .lines {
+	user-select: none;
+	color: var(--color-text-tertiary);
+	text-align: right;
+}
+
+/*
+ * Syntax highlighting: YARD's token classes in the colors that Aliki gives to
+ * RDoc's ruby-* classes. The "tstring" wrapper itself must not be colored, it
+ * is not always closed (e.g. for quoted hash keys).
+ */
+main pre.code .kw {
+	color: var(--code-red);
+}
+
+main pre.code .const,
+main pre.code .ivar,
+main pre.code .symbol,
+main pre.code .label,
+main pre.code .label_end,
+main pre.code .int,
+main pre.code .float,
+main pre.code .rational,
+main pre.code .imaginary,
+main pre.code .qsymbols_beg,
+main pre.code .symbols_beg {
+	color: var(--code-orange);
+}
+
+main pre.code .identifier,
+main pre.code .cvar,
+main pre.code .gvar,
+main pre.code .backref {
+	color: var(--code-blue);
+}
+
+main pre.code .op,
+main pre.code .tlambda,
+main pre.code .CHAR,
+main pre.code .backtick,
+main pre.code .tstring_beg,
+main pre.code .tstring_content,
+main pre.code .tstring_end,
+main pre.code .qwords_beg,
+main pre.code .words_beg,
+main pre.code .heredoc_beg,
+main pre.code .heredoc_end,
+main pre.code .embexpr_beg,
+main pre.code .embexpr_end,
+main pre.code .embvar {
+	color: var(--code-green);
+}
+
+main pre.code .regexp_beg,
+main pre.code .regexp_end,
+main pre.code .tstring:has(> .regexp_beg) > .tstring_content,
+main pre.code .tstring:has(> .regexp_beg) > .embexpr_beg,
+main pre.code .tstring:has(> .regexp_beg) > .embexpr_end {
+	color: var(--code-purple);
+}
+
+main pre.code .comment,
+main pre.code .embdoc_beg,
+main pre.code .embdoc,
+main pre.code .embdoc_end {
+	color: var(--color-neutral-500);
+	font-style: italic;
+}
+
+[data-theme="dark"] main pre.code .comment,
+[data-theme="dark"] main pre.code .embdoc_beg,
+[data-theme="dark"] main pre.code .embdoc,
+[data-theme="dark"] main pre.code .embdoc_end {
+	color: var(--color-neutral-400);
+}
+
+/* Links inside highlighted code keep the color of their token */
+main pre.code .object_link a {
+	color: inherit;
+	text-decoration-color: var(--color-border-emphasis);
+}
+
+main pre.code .object_link a:hover {
+	text-decoration-color: currentcolor;
+}
+
+main .inheritanceTree,
+main .summary_toggle,
+main .constants_summary_toggle {
+	font-size: var(--font-size-xs);
+	font-weight: var(--font-weight-normal);
+}
+
+main .inheritanceTree {
+	margin-left: var(--space-2);
+}
+
+/* Class hierarchy: a vertical chain from the root class to the current one */
+main .fullTree {
+	display: none;
+	margin: 0 0 var(--space-2);
+	padding: 0;
+	color: var(--color-text-secondary);
+	list-style: none;
+}
+
+main .showAll .fullTree {
+	display: block;
+}
+
+main .showAll .inheritName {
+	display: none;
+}
+
+main .showAll .inheritanceTree {
+	margin-left: 0;
+}
+
+main .fullTree li {
+	position: relative;
+	margin: 0;
+	padding: 0 0 var(--space-2) var(--space-5);
+	line-height: 1.5;
+}
+
+/* Connector line, drawn from each dot down to the next one */
+main .fullTree li:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	top: 0.75em;
+	bottom: -0.75em;
+	left: 4px;
+	border-left: 1px solid var(--color-border-default);
+}
+
+main .fullTree li::after {
+	content: "";
+	position: absolute;
+	top: calc(0.75em - 4px);
+	left: 0;
+	box-sizing: border-box;
+	width: 9px;
+	height: 9px;
+	border: 1px solid var(--color-border-emphasis);
+	border-radius: 50%;
+	background: var(--color-background-primary);
+}
+
+main .fullTree li:last-child {
+	padding-bottom: 0;
+	color: var(--color-text-primary);
+	font-weight: var(--font-weight-semibold);
+}
+
+main .fullTree li:last-child::after {
+	border-color: var(--color-accent-primary);
+	background: var(--color-accent-primary);
+}
+
+main .method-detail h3.signature {
+	margin: 0;
+}
+
+main .method-callseq .object_link {
+	color: inherit;
+}
+
+main .method-source-code .info.file {
+	display: block;
+	color: var(--color-text-tertiary);
+}
+
+main #filecontents > h1:first-child,
+main > h1:first-child {
+	margin-top: 0;
+}
+
+main a {
+	overflow-wrap: anywhere;
+}
