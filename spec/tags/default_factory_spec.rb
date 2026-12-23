@@ -82,6 +82,17 @@ RSpec.describe YARD::Tags::DefaultFactory do
       v = parse_types(' ["foo, bar", \'baz, qux\', in"them,iddle"]')
       expect(v).to include(["\"foo, bar\"", "'baz, qux'", 'in"them,iddle"'])
     end
+
+    it "does not read quoted text outside of the type list as a type" do
+      ['mode "r" or "w"', '"yes" or "no"', "'yes'", '"<br>" tags',
+       "user's name, or the group's name"].each do |text|
+        expect(parse_types(text)).to eq [nil, nil, text]
+      end
+    end
+
+    it "handles a quoted name before the type list" do
+      expect(parse_types('"X-Id" ["a", String] the "id"')).to eq ['"X-Id"', ['"a"', 'String'], 'the "id"']
+    end
   end
 
   describe "#parse_tag_with_types" do
@@ -102,6 +113,11 @@ RSpec.describe YARD::Tags::DefaultFactory do
     it "allows type list to be omitted" do
       expect(YARD::Tags::Tag).to receive(:new).with('test', 'description', nil)
       parse_types('  description    ')
+    end
+
+    it "keeps a description with quoted words when type list is omitted" do
+      expect(YARD::Tags::Tag).to receive(:new).with('test', '"yes" or "no"', nil)
+      parse_types(' "yes" or "no"')
     end
 
     it "raises an error if a name is specified before type list" do
@@ -164,6 +180,13 @@ RSpec.describe YARD::Tags::DefaultFactory do
       t = parse_options("xyz [Types] key")
       expect(t.pair).to be_instance_of(Tags::DefaultTag)
       expect(t.pair.name).to eq "key"
+    end
+
+    it "allows omitting types for a quoted key" do
+      t = parse_options('xyz "X-Id" the request id')
+      expect(t.pair.types).to be nil
+      expect(t.pair.name).to eq '"X-Id"'
+      expect(t.pair.text).to eq "the request id"
     end
   end
 end
