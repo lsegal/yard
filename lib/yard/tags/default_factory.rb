@@ -148,7 +148,9 @@ module YARD
           c = text[i, 1]
 
           if (c == '"' || c == "'") && text[i..-1] =~ /#{c}.+?#{c}/
-            list.last << $&
+            # quotes only delimit a type inside of the type list
+            break e = i if level == 0 && seen_space
+            (level > 0 ? list.last : before) << $&
             i += $&.length
             next
           end
