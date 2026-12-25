@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+require 'open3'
 
 def tag_parse(content, object = nil, handler = nil)
   @parser = DocstringParser.new
@@ -41,6 +42,15 @@ RSpec.describe YARD::Tags::ParseDirective do
       parser.parse(StringIO.new(src))
       expect(Registry.at('A#foo').file).to eq 'myfile.rb'
       expect(Registry.at('A#foo').source.strip).to eq 'eval "def foo; end"'
+    end
+
+    it "parses code when nothing else has loaded set" do
+      out, _status = Open3.capture2e(
+        { 'RUBYOPT' => nil },
+        RbConfig.ruby, "-I#{YARD::ROOT}", '-ryard', '-e',
+        'YARD.parse_string(%(# @!parse\n#   def foo; end)); print YARD::Registry.all.map(&:path)'
+      )
+      expect(out).to eq '["#foo"]'
     end
   end
 end
