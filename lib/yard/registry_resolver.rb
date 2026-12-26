@@ -21,6 +21,19 @@ module YARD
       YARD::CodeObjects.constants.map {|t| YARD::CodeObjects.const_get(t) }
     end
 
+    # Remembers the result of each lookup, including failed ones, until the block
+    # exits. Objects registered inside the block may not be seen by lookups that
+    # have already been made, so only use this once parsing is complete.
+    #
+    # @return [Object] the value of the block
+    def with_cache
+      previous = @cache
+      @cache ||= {}
+      yield
+    ensure
+      @cache = previous
+    end
+
     # Performs a lookup on a given path in the registry. Resolution will occur
     # in a similar way to standard Ruby identifier resolution, doing lexical
     # lookup, as well as (optionally) through the inheritance chain. A proxy
@@ -71,6 +84,26 @@ module YARD
         orignamespace = @registry.root
       end
 
+      resolved =
+        if @cache
+          key = [orignamespace, path, inheritance, type]
+          @cache.fetch(key) { @cache[key] = lookup_path_lexical(namespace, path, inheritance, type) }
+        else
+          lookup_path_lexical(namespace, path, inheritance, type)
+        end
+
+      if proxy_fallback
+        resolved ||= CodeObjects::Proxy.new(orignamespace, path, type)
+      end
+
+      resolved
+    end
+
+    private
+
+    # Looks a path up in a namespace and then in each of its parents.
+    def lookup_path_lexical(namespace, path, inheritance, type)
+      orignamespace = namespace
       resolved = nil
       lexical_lookup = 0
       while namespace && !resolved
@@ -93,14 +126,8 @@ module YARD
         resolved = nil
       end
 
-      if proxy_fallback
-        resolved ||= CodeObjects::Proxy.new(orignamespace, path, type)
-      end
-
       resolved
     end
-
-    private
 
     # return [Boolean] if the obj's type matches the provided type.
     def validate(obj, type)

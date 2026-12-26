@@ -101,7 +101,10 @@ module YARD
           options = set_default_options(options)
           options.objects = objects
           options.object = Registry.root
-          template(options.template, :fulldoc, options.format).run(options)
+          fulldoc = template(options.template, :fulldoc, options.format)
+          return fulldoc.run(options) unless options.cache_lookups
+
+          Registry.with_resolution_cache { fulldoc.run(options) }
         end
 
         # Serializes the results of a block with a +serializer+ object.

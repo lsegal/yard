@@ -306,6 +306,14 @@ module YARD
           :proxy_fallback => proxy_fallback, :type => type
       end
 
+      # Caches the results of {resolve} on this thread until the block exits.
+      #
+      # @return [Object] the value of the block
+      # @see RegistryResolver#with_cache
+      def with_resolution_cache(&block)
+        thread_local_resolver.with_cache(&block)
+      end
+
       # @group Managing Source File Checksums
 
       # @return [Hash{String => String}] a set of checksums for files

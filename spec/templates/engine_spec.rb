@@ -19,6 +19,20 @@ RSpec.describe YARD::Templates::Engine do
     end
   end
 
+  describe ".generate" do
+    before { allow(Engine).to receive(:template).and_return(double(:run => nil)) }
+
+    it "does not cache object lookups by default" do
+      expect(Registry).not_to receive(:with_resolution_cache)
+      Engine.generate([])
+    end
+
+    it "caches object lookups when asked to" do
+      expect(Registry).to receive(:with_resolution_cache)
+      Engine.generate([], :cache_lookups => true)
+    end
+  end
+
   describe ".template!" do
     it "creates a module including Template" do
       mod = Engine.template!('path/to/template')
