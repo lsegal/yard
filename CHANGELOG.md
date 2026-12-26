@@ -15,6 +15,9 @@
 - Fix unhandled exception when a mixin is added to a constant, as in
   `Foo.include Bar` with `Foo = Class.new`. If the constant is another name for
   a class or module, the mixin is added to that class or module
+- Fix an index expression (`CONFIG[:key]`) losing its source when an array
+  literal appears earlier in the same file, which left constant values and
+  method default values empty
 - Fix code in `@!parse` being lost with an "Unhandled exception" error on Ruby
   3.1 and older
 
