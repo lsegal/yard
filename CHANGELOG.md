@@ -18,6 +18,8 @@
 - Fix an index expression (`CONFIG[:key]`) losing its source when an array
   literal appears earlier in the same file, which left constant values and
   method default values empty
+- Fix quoted text outside of a type list being read as a type, which garbled or
+  dropped tags such as `@param mode "r" or "w"` and `@return "yes" or "no"`
 - Fix code in `@!parse` being lost with an "Unhandled exception" error on Ruby
   3.1 and older
 
