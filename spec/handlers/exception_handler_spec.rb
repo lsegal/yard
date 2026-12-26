@@ -18,6 +18,20 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}Exceptio
     expect(P('Testing#mymethod7').tag(:raise)).to be nil
   end
 
+  (1..6).each do |i|
+    it "does not document a class that is only known at runtime (dynamic#{i})" do
+      expect(P("Testing#dynamic#{i}").tag(:raise)).to be nil
+    end
+  end
+
+  it "documents constants in all supported forms" do
+    expect(P('Testing#constant1').tag(:raise).types).to eq ['::A::B']
+    expect(P('Testing#constant2').tag(:raise).types).to eq ['::A']
+    expect(P('Testing#constant3').tag(:raise).types).to eq ['A::B']
+    expect(P('Testing#constant4').tag(:raise).types).to eq ['A']
+    expect(P('Testing#constant5').tag(:raise).types).to eq ['A']
+  end
+
   it "treats ConstantName.new as a valid exception class" do
     expect(P('Testing#mymethod8').tag(:raise).types).to eq ['ExceptionClass']
   end

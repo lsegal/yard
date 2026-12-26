@@ -10,18 +10,17 @@ class YARD::Handlers::Ruby::ExceptionHandler < YARD::Handlers::Ruby::Base
 
     klass = nil
     if statement.call?
-      params = statement.parameters(false)
-      if params.size == 1
-        if params.first.ref? && params.first.first.type != :ident
-          klass = params.first.source
-        elsif params.first.call? && params.first.method_name(true) == :new
-          klass = params.first.namespace.source
-        end
-      elsif params.size > 1
-        klass = params.first.source
-      end
+      node = statement.parameters(false).first
+      node = node.namespace if node && node.call? && node.method_name(true) == :new
+      klass = node.source if node && constant?(node)
     end
 
     owner.add_tag YARD::Tags::Tag.new(:raise, '', klass) if klass
+  end
+
+  private
+
+  def constant?(node)
+    node.type == :const_path_ref || (node.ref? && node.first.type == :const)
   end
 end

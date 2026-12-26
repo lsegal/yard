@@ -1,5 +1,9 @@
 # main
 
+- Fix variables and other expressions being documented as the exception class
+  in `@raise`, as in `raise error, "message"`, `raise @error` or
+  `raise klass.new`
+
 # [0.9.48] - December 26th, 2026
 
 [0.9.48]: https://github.com/lsegal/yard/compare/v0.9.47...v0.9.48
