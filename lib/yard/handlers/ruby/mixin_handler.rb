@@ -40,6 +40,7 @@ class YARD::Handlers::Ruby::MixinHandler < YARD::Handlers::Ruby::Base
     rec = recipient(mixin)
     return if rec.nil?
 
+    rec = constant_reference(rec) if ConstantObject === rec
     ensure_loaded!(rec)
     return if rec.mixins(scope).include?(obj)
 
@@ -57,5 +58,12 @@ class YARD::Handlers::Ruby::MixinHandler < YARD::Handlers::Ruby::Base
     else
       namespace
     end
+  end
+
+  # Allow constants to reference class or module names
+  def constant_reference(const)
+    obj = Proxy.new(const.namespace, const.value) if const.value =~ /\A#{NAMESPACEMATCH}\Z/
+    return obj if obj && !(ConstantObject === obj)
+    raise YARD::Parser::UndocumentableError, "constant class reference '#{const.path}'"
   end
 end
