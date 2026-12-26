@@ -56,4 +56,8 @@ class Testing
   def mymethod12
     raise
   end
+
+  def self.mymethod13
+    raise new('blah')
+  end
 end

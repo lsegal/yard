@@ -15,7 +15,8 @@ class YARD::Handlers::Ruby::ExceptionHandler < YARD::Handlers::Ruby::Base
         if params.first.ref? && params.first.first.type != :ident
           klass = params.first.source
         elsif params.first.call? && params.first.method_name(true) == :new
-          klass = params.first.namespace.source
+          # `raise new(...)` in a class method has no class name to document
+          klass = params.first.namespace.source if params.first.namespace
         end
       elsif params.size > 1
         klass = params.first.source

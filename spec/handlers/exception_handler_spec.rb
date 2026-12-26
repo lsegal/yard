@@ -46,4 +46,10 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}Exceptio
   it "ignores empty raise call" do
     expect(P('Testing#mymethod12').tag(:raise)).to be nil
   end
+
+  it "ignores new without a class name" do
+    parse_file :exception_handler_001, __FILE__
+    expect(log.io.string).to eq ""
+    expect(P('Testing.mymethod13').tag(:raise)).to be nil
+  end
 end
