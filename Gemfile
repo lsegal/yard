@@ -22,7 +22,7 @@ group :markdown do
 end
 
 group :textile do
-  gem 'RedCloth'
+  gem 'RedCloth', RUBY_VERSION < '3.0.0' ? '< 4.4' : nil
 end
 
 group :server do

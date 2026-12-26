@@ -25,4 +25,13 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}ExtendHa
   it "adds mixins from extend calls to constants" do
     expect(P('FromConstant').class_mixins).to eq [P('A')]
   end
+
+  it "adds mixins to the class or module a constant refers to" do
+    YARD.parse_string "module M1; end; class Target; end; Alias = Target; Alias.extend M1"
+    expect(P('Target').class_mixins).to eq [P('M1')]
+  end if HAVE_RIPPER
+
+  it "raises undocumentable error if a constant does not refer to a class or module" do
+    undoc_error "Const1 = Class.new; Const1.extend A"
+  end if HAVE_RIPPER
 end
