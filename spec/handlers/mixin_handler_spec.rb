@@ -73,6 +73,22 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}MixinHan
     expect(P('FromConstant').instance_mixins).to eq [P('A')]
   end
 
+  it "adds mixins to the class or module a constant refers to" do
+    YARD.parse_string <<-eof
+      module M1; end
+      module N1; class Target; end; Alias = Target; end
+      N1::Alias.include M1
+    eof
+
+    expect(P('N1::Target').instance_mixins).to eq [P('M1')]
+  end if HAVE_RIPPER
+
+  it "raises undocumentable error if a constant does not refer to a class or module" do
+    undoc_error "Const1 = Class.new; Const1.include A"
+    undoc_error "Const2 = 1; Const2.include A"
+    undoc_error "Const3 = Const3; Const3.include A"
+  end if HAVE_RIPPER
+
   it "can mixin a const by complex path" do
     YARD.parse_string <<-eof
       class A1; class B1; class C1; end end end

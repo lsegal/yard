@@ -12,6 +12,9 @@
   `RBS::Types::t`
 - Fix `yard doc` crashing with an encoding error when `.yardopts` contains
   non-ASCII text, such as a `--title` with an em dash (#1753)
+- Fix unhandled exception when a mixin is added to a constant, as in
+  `Foo.include Bar` with `Foo = Class.new`. If the constant is another name for
+  a class or module, the mixin is added to that class or module
 - Fix quoted text outside of a type list being read as a type, which garbled or
   dropped tags such as `@param mode "r" or "w"` and `@return "yes" or "no"`
 
