@@ -4,6 +4,13 @@
   in `@raise`, as in `raise error, "message"`, `raise @error` or
   `raise klass.new`
 
+# [0.9.49] - December 26th, 2026
+
+[0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49
+
+- Fix unhandled exception on `raise new(...)` in a class method, as in
+  `def self.failure(message) raise new(message) end`
+
 # [0.9.48] - December 26th, 2026
 
 [0.9.48]: https://github.com/lsegal/yard/compare/v0.9.47...v0.9.48

@@ -57,6 +57,10 @@ class Testing
     raise
   end
 
+  def self.mymethod13
+    raise new('blah')
+  end
+
   # Don't document these (the class is only known at runtime)
   def dynamic1(e)
     raise e, "message"
@@ -76,10 +80,6 @@ class Testing
 
   def dynamic5(klass)
     raise klass.new("message"), cause: nil
-  end
-
-  def dynamic6
-    raise new("message")
   end
 
   def constant1

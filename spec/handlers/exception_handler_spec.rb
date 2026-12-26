@@ -18,7 +18,7 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}Exceptio
     expect(P('Testing#mymethod7').tag(:raise)).to be nil
   end
 
-  (1..6).each do |i|
+  (1..5).each do |i|
     it "does not document a class that is only known at runtime (dynamic#{i})" do
       expect(P("Testing#dynamic#{i}").tag(:raise)).to be nil
     end
@@ -59,5 +59,11 @@ RSpec.describe "YARD::Handlers::Ruby::#{LEGACY_PARSER ? "Legacy::" : ""}Exceptio
 
   it "ignores empty raise call" do
     expect(P('Testing#mymethod12').tag(:raise)).to be nil
+  end
+
+  it "ignores new without a class name" do
+    parse_file :exception_handler_001, __FILE__
+    expect(log.io.string).to eq ""
+    expect(P('Testing.mymethod13').tag(:raise)).to be nil
   end
 end

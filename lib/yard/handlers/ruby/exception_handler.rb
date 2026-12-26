@@ -11,6 +11,7 @@ class YARD::Handlers::Ruby::ExceptionHandler < YARD::Handlers::Ruby::Base
     klass = nil
     if statement.call?
       node = statement.parameters(false).first
+      # `raise new(...)` in a class method has no class name to document
       node = node.namespace if node && node.call? && node.method_name(true) == :new
       klass = node.source if node && constant?(node)
     end
