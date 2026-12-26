@@ -20,6 +20,8 @@
   method default values empty
 - Fix quoted text outside of a type list being read as a type, which garbled or
   dropped tags such as `@param mode "r" or "w"` and `@return "yes" or "no"`
+- Fix code in `@!parse` being lost with an "Unhandled exception" error on Ruby
+  3.1 and older
 
 # [0.9.47] - December 9th, 2026
 
