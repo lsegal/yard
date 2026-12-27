@@ -33,4 +33,18 @@ class Testing
   module Baz; end
 
   private :not_exist!
+
+  class << self
+    def pub; end
+    def singleton_priv; end
+    private :singleton_priv
+
+    private def singleton_decpriv; end
+  end
+end
+
+module TestingModuleFunction
+  module_function
+
+  private def decpriv; end
 end
