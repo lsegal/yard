@@ -4,4 +4,8 @@ class Testing
 
   # This one should be public
   attr_reader :inline_public_reader
+
+  class << self
+    private attr_reader :inline_singleton_reader
+  end
 end

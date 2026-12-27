@@ -1,5 +1,9 @@
 # main
 
+- Fix `private`, `protected` and `public` with arguments inside `class << self`:
+  `private def foo` documented an instance method `#foo`, and `private :foo` did
+  not hide the class method
+
 # [0.9.49] - December 26th, 2026
 
 [0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49

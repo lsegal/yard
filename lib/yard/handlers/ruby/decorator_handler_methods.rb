@@ -17,8 +17,8 @@ module YARD::Handlers::Ruby::DecoratorHandlerMethods
   #     methods, like indexes of statement.parameter. Defaults to all parameters.
   #     Pass nil to specify zero parameters.
   #
-  #   @option opts [:instance, :class] :scope (:instance) Scope to use for each
-  #     MethodObject.
+  #   @option opts [:instance, :class] :scope Scope to use for each MethodObject.
+  #     Defaults to the current scope.
   #
   #   @option opts [true, false] :transfer_docstring Set false to disable
   #     transferring the decorator docstring to method definitions passed to the
@@ -49,7 +49,7 @@ module YARD::Handlers::Ruby::DecoratorHandlerMethods
 
     # Parse decorator parameters (decorator chain).
     all_nodes.each do |param|
-      parse_block param if param.call? || param.def?
+      parse_block param, :scope => scope if param.call? || param.def?
     end
 
     selected_nodes =
@@ -76,7 +76,7 @@ module YARD::Handlers::Ruby::DecoratorHandlerMethods
   private
 
   def process_decorator_parameter(node, opts = {}, &block)
-    scope              = opts.fetch :scope, :instance
+    scope              = opts.fetch :scope, self.scope
     transfer_docstring = opts.fetch :transfer_docstring, true
     transfer_source    = opts.fetch :transfer_source, true
 
@@ -100,7 +100,7 @@ module YARD::Handlers::Ruby::DecoratorHandlerMethods
 
     method = YARD::CodeObjects::Proxy.new(
       namespace,
-      (scope == :instance ? '#' : '.') + name.to_s,
+      (scope == :class ? '.' : '#') + name.to_s,
       :method
     )
 

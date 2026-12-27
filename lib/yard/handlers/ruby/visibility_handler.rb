@@ -16,7 +16,7 @@ class YARD::Handlers::Ruby::VisibilityHandler < YARD::Handlers::Ruby::Base
       globals.visibility_origin = :keyword
     when :command
       if RUBY_VERSION >= '3.' && is_attribute_method?(statement.parameters.first)
-        parse_block(statement.parameters.first, visibility: ident.first.to_sym)
+        parse_block(statement.parameters.first, visibility: ident.first.to_sym, scope: scope)
         return
       end
       process_decorator do |method|
