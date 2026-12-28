@@ -187,6 +187,42 @@ end
     expect(obj.tags(:yieldparam).first.types).to eq ['String']
   end
 
+  it "handles a block that takes a proc" do
+    parse_rbs <<-RBS
+class Foo
+  def around: () { (^() -> void code) -> void } -> Integer
+end
+    RBS
+    obj = Registry.at('Foo#around')
+    expect(obj.tag(:yieldparam).name).to eq 'code'
+    expect(obj.tag(:yieldparam).types).to eq ['Proc']
+    expect(obj.tag(:return).types).to eq ['Integer']
+  end
+
+  it "handles proc parameters" do
+    parse_rbs <<-RBS
+class Foo
+  def on: (String event, ^() -> void callback, ^(Integer) -> string) -> void
+end
+    RBS
+    expect(Registry.at('Foo#on').tags(:param).map {|t| [t.name, t.types, t.rbs] }).to eq [
+      ['event', ['String'], nil],
+      ['callback', ['Proc'], '^() -> void'],
+      [nil, ['Proc'], '^(Integer) -> string']
+    ]
+  end
+
+  it "names a parameter whose type is an operator symbol" do
+    parse_rbs <<-RBS
+class Foo
+  def on: (:| operation, :$& variable, Integer | string) -> void
+end
+    RBS
+    expect(Registry.at('Foo#on').tags(:param).map {|t| [t.name, t.types] }).to eq [
+      ['operation', [':|']], ['variable', [':$&']], [nil, ['Integer', 'string']]
+    ]
+  end
+
   it "handles methods with type parameters" do
     parse_rbs <<-RBS
 class Foo

@@ -25,7 +25,6 @@ module YARD::Handlers::RBS::SignatureTagMethods
     parsed = parse_function_type(sig, param_names)
 
     parsed[:params].each do |p|
-      next if p[:block]  # block param handled via @yield below
       tag_name = p[:name] ? p[:name].to_s : nil
       next if tag_name && obj.tags(:param).any? { |t| t.name == tag_name }
       obj.add_tag rbs_tag(:param, '', p[:rbs], tag_name)
@@ -43,13 +42,13 @@ module YARD::Handlers::RBS::SignatureTagMethods
   # Add an @overload tag for one signature overload.
   def add_overload_tag(obj, meth_name, sig, param_names = [])
     parsed     = parse_function_type(sig, param_names)
-    param_sigs = parsed[:params].reject { |p| p[:block] }.map.with_index do |p, idx|
+    param_sigs = parsed[:params].map.with_index do |p, idx|
       p[:name] || "arg#{idx}"
     end
 
     # Build the overload tag text:  signature line + nested @param/@return lines.
     lines = ["#{meth_name}(#{param_sigs.join(', ')})"]
-    parsed[:params].reject { |p| p[:block] }.each_with_index do |p, idx|
+    parsed[:params].each_with_index do |p, idx|
       pname = p[:name] || "arg#{idx}"
       lines << "  @param #{pname} [#{p[:types].join(', ')}]"
     end
@@ -61,7 +60,7 @@ module YARD::Handlers::RBS::SignatureTagMethods
     lines << "  @return [#{parsed[:return_types].join(', ')}]"
     overload = YARD::Tags::OverloadTag.new(:overload, lines.join("\n"))
     keep_rbs(overload, sig)
-    parsed[:params].reject { |p| p[:block] }.each_with_index do |p, idx|
+    parsed[:params].each_with_index do |p, idx|
       pname = p[:name] || "arg#{idx}"
       keep_rbs(overload.tags(:param).find { |t| t.name == pname }, p[:rbs])
     end
@@ -146,7 +145,7 @@ module YARD::Handlers::RBS::SignatureTagMethods
       params_str = remaining[1...close]
       remaining  = remaining[close + 1..-1].lstrip
       params  = parse_params_list(params_str)
-      params.reject { |p| p[:block] || p[:name].to_s.end_with?(':') }.zip(param_names) do |p, name|
+      params.reject { |p| p[:name].to_s.end_with?(':') }.zip(param_names) do |p, name|
         p[:name] ||= name
       end
     end
@@ -200,11 +199,6 @@ module YARD::Handlers::RBS::SignatureTagMethods
       param = param[1..-1].lstrip
     end
 
-    # Block-type proc: `^(...)`.
-    if param.start_with?('^')
-      return { :name => nil, :types => [param], :optional => false, :rest => false, :block => true }
-    end
-
     # Keyword parameter: `name: Type` or `?name: Type`.
     if param =~ /\A([a-z_]\w*)\s*:\s*(.*)\z/ && !rest
       kw_name = $1
@@ -226,9 +220,11 @@ module YARD::Handlers::RBS::SignatureTagMethods
     if str =~ /\A(.*\S)\s+([a-z_]\w*)\z/m
       type_part = $1.strip
       name_part = $2
-      # Exclude RBS type keywords from being mistaken for names.
+      # Exclude RBS type keywords from being mistaken for names, and an alias
+      # that ends the type, as in `^() -> string`. A symbol such as `:|` is a
+      # whole type, so a name can follow it.
       unless %w[void untyped nil bool top bottom self instance class].include?(name_part)
-        return [type_part, name_part] unless type_part.empty?
+        return [type_part, name_part] unless type_part =~ /(->|(?<![:$])[|&])\z/
       end
     end
     [str, nil]
