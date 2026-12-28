@@ -207,6 +207,88 @@ RSpec.describe YARD::Handlers::Ruby::InlineRBSHandlerMethods do
       RUBY
       expect(Registry.at('A#initialize').tag(:return).types).to eq ['A']
     end
+
+    it "joins `#|` continuation lines onto the preceding `#:` method type" do
+      expect(log).not_to receive(:warn)
+      YARD.parse_string <<-RUBY
+        class A
+          # Sends a request.
+          # @param path the request path
+          #: (
+          #|   String | Symbol path,
+          #|   ?headers: Hash[Symbol, String]?
+          #| ) {
+          #|   (String env) -> Array[untyped]
+          #| } -> void
+          def put(path, headers: nil, &block) end
+        end
+      RUBY
+      obj = Registry.at('A#put')
+      expect(obj.docstring).to eq 'Sends a request.'
+      expect(obj.tags(:param).map {|t| [t.name, t.types, t.text] }).to eq [
+        ['path', nil, 'the request path'],
+        ['headers:', ['Hash{Symbol => String}', 'nil'], '']
+      ]
+      expect(obj.tag(:yieldparam).name).to eq 'env'
+      expect(obj.tag(:yieldparam).types).to eq ['String']
+      expect(obj.tag(:yieldreturn).types).to eq ['Array<Object>']
+      expect(obj.tag(:return).types).to eq ['void']
+    end
+
+    it "supports multiple multiline `#:` overloads and compact `#|` lines" do
+      expect(log).not_to receive(:warn)
+      YARD.parse_string <<-RUBY
+        class A
+          #:
+          #| (Integer x) -> Integer
+          #: (
+          #|   String x
+          #|) -> String
+          def convert(x) end
+        end
+      RUBY
+      overloads = Registry.at('A#convert').tags(:overload)
+      expect(overloads.map(&:rbs)).to eq [
+        '(Integer x) -> Integer',
+        '(String x) -> String'
+      ]
+    end
+
+    it "splits top-level `#| |` overloads while keeping multiline union types intact" do
+      expect(log).not_to receive(:warn)
+      YARD.parse_string <<-RUBY
+        class A
+          #: (Integer x) -> Integer
+          #| | (
+          #|   String
+          #|   | Symbol x
+          #| ) -> String
+          #|   | Symbol
+          def parse(x) end
+        end
+      RUBY
+      overloads = Registry.at('A#parse').tags(:overload)
+      expect(overloads.map(&:rbs)).to eq [
+        '(Integer x) -> Integer',
+        '(String | Symbol x) -> String | Symbol'
+      ]
+      expect(overloads.last.tag(:return).types).to eq ['String', 'Symbol']
+    end
+
+    it "keeps `|` lines in normal documentation comments even right after `#:`" do
+      expect(log).not_to receive(:warn)
+      YARD.parse_string <<-RUBY
+        class A
+          #: (String x) -> void
+          # | Col1 | Col2 |
+          # | ---- | ---- |
+          def table(x); end
+        end
+      RUBY
+      obj = Registry.at('A#table')
+      expect(obj.docstring).to eq "| Col1 | Col2 |\n| ---- | ---- |"
+      expect(obj.tag(:param).types).to eq ['String']
+    end
   end
 
   describe "trailing `#:` annotations" do
