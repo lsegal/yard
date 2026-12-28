@@ -12,6 +12,9 @@ workflows:
     '.github/workflows/gem.yml':
         - 'actions/checkout@v6.1.0'
         - 'lsegal/github-release-from-changelog-action@v1'
+    '.github/workflows/plumber.yml':
+        - 'actions/checkout@v6.1.0'
+        - 'getplumber/plumber@v0.7.40'
 dependencies:
     'actions/checkout@v1.2.0':
         ref: 'v1.2.0'
@@ -28,11 +31,29 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'dependabot/fetch-metadata@v3.1.0':
         ref: 'v3.1.0'
         commit: 'sha1-25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
         owner_id: 27347476
         repo_id: 371068214
+    'getplumber/plumber@v0.7.40':
+        ref: 'v0.7.40'
+        commit: 'sha1-f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d'
+        owner_id: 255179076
+        repo_id: 1137327132
+        uses:
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
+        ref: 'v4.39.5'
+        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+        owner_id: 9919
+        repo_id: 259445878
     'lsegal/github-release-from-changelog-action@v1':
         ref: 'v1'
         commit: 'sha1-e5edbbd0be81cd6fa7f4fc6b377faf4568a3c33d'
