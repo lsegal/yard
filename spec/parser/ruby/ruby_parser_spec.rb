@@ -998,6 +998,7 @@ end
     end
 
     it "keeps the parentheses of destructured parameters in a method signature" do
+      skip "needs Ruby 2.5 or later" if RUBY_VERSION < "2.5"
       stmt = stmts("def x((a, b), (c, (d, e))) end").first
       expect(stmt.signature).to eq "def x((a, b), (c, (d, e)))"
       expect(stmt.parameters.unnamed_required_params.map(&:source)).to eq ["(a, b)", "(c, (d, e))"]

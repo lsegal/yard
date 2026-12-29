@@ -1,7 +1,7 @@
 # main
 
 - Fix a method signature losing its opening parenthesis when a parameter is
-  destructured, as in `def x((a, b), c)`
+  destructured, as in `def x((a, b), c)` (Ruby 2.5 and later)
 
 # [0.9.49] - December 26th, 2026
 
