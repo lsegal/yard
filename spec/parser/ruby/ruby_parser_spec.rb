@@ -996,5 +996,11 @@ end
       extracted_source = code[aref_node.source_range]
       expect(extracted_source).to eq "a[:b]"
     end
+
+    it "keeps the parentheses of destructured parameters in a method signature" do
+      stmt = stmts("def x((a, b), (c, (d, e))) end").first
+      expect(stmt.signature).to eq "def x((a, b), (c, (d, e)))"
+      expect(stmt.parameters.unnamed_required_params.map(&:source)).to eq ["(a, b)", "(c, (d, e))"]
+    end
   end
 end if HAVE_RIPPER

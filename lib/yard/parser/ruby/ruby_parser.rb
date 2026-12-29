@@ -98,6 +98,7 @@ module YARD
           :hash => :lbrace,
           :if => "if",
           :lambda => [:tlambda, "lambda"],
+          :mlhs_paren => :lparen,
           :module => "module",
           :next => "next",
           :paren => :lparen,

@@ -1,5 +1,8 @@
 # main
 
+- Fix a method signature losing its opening parenthesis when a parameter is
+  destructured, as in `def x((a, b), c)`
+
 # [0.9.49] - December 26th, 2026
 
 [0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49
