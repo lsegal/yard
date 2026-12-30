@@ -1,5 +1,8 @@
 # main
 
+- Fix optional RBS parameters with a parenthesized type, such as
+  `?(String | Integer) x`, keeping the `?(...)` in their documented type
+
 # [0.9.49] - December 26th, 2026
 
 [0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49
