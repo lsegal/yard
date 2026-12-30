@@ -185,7 +185,7 @@ module YARD::Handlers::RBS::SignatureTagMethods
     rest     = false
 
     # Optional marker `?`.
-    if param.start_with?('?') && !param.start_with?('?(')
+    if param.start_with?('?')
       optional = true
       param    = param[1..-1].lstrip
     end

@@ -167,6 +167,20 @@ end
     expect(param_names).to include('host:', 'port:')
   end
 
+  it "drops the optional marker before a parenthesized type" do
+    YARD.parse_string(<<-RBS, :rbs)
+      class Foo
+        def bar: (?(String | Integer) a, ?(String | Integer)? b) -> void
+      end
+    RBS
+    params = Registry.at('Foo#bar').tags(:param)
+    expect(params.map {|t| [t.name, t.types] }).to eq [
+      ['a', ['String', 'Integer']],
+      ['b', ['String', 'Integer', 'nil']]
+    ]
+    expect(params.map(&:rbs)).to eq ['(String | Integer)', '(String | Integer)?']
+  end
+
   it "ignores inline comments on method declarations" do
     parse_rbs <<-RBS
 class Foo
