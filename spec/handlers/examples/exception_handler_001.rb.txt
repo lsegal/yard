@@ -60,4 +60,45 @@ class Testing
   def self.mymethod13
     raise new('blah')
   end
+
+  # Don't document these (the class is only known at runtime)
+  def dynamic1(e)
+    raise e, "message"
+  end
+
+  def dynamic2(e)
+    raise e.class, "message"
+  end
+
+  def dynamic3
+    raise @error
+  end
+
+  def dynamic4(klass)
+    raise klass.new
+  end
+
+  def dynamic5(klass)
+    raise klass.new("message"), cause: nil
+  end
+
+  def constant1
+    raise ::A::B, "message", caller
+  end
+
+  def constant2
+    raise ::A
+  end
+
+  def constant3
+    raise A::B.new("message")
+  end
+
+  def constant4
+    raise A.new("message"), cause: nil
+  end
+
+  def constant5
+    raise A, "message" unless valid?
+  end
 end
