@@ -19,7 +19,9 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
   include YARD::Handlers::RBS::SignatureTagMethods
 
   # A docstring line from a `#:` comment.
-  COLON_LINE = /\A:\s+(.*)\z/
+  COLON_LINE = /\A:(?:\s+(.*)|\z)/
+
+  CONTINUATION_LINE = /\A\|(.*)\z/
 
   # The start of an RBS method type, such as `(Integer) -> String`,
   # `[T] (T) -> T`, `{ () -> void } -> void`, `?{ ... } -> void` or `-> T`.
@@ -40,8 +42,32 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
       docstring = nil
     elsif docstring
       lines = docstring.split("\n")
-      @inline_rbs_method_types = lines.grep(COLON_LINE) { $1.strip }.grep(METHOD_TYPE_START)
-      docstring = lines.reject {|line| line =~ COLON_LINE }.join("\n")
+      raw_lines = raw_comment_lines(stmt, lines.length)
+      doc_lines = []
+      current_rbs = nil
+      lines.each_with_index do |line, idx|
+        raw = raw_lines ? raw_lines[idx] : nil
+        if (raw.nil? || raw =~ /\A\s*#:(?:\s|\z)/) && line =~ COLON_LINE
+          current_rbs = [$1.to_s.strip]
+          @inline_rbs_method_types << current_rbs
+        elsif current_rbs && (raw.nil? || raw =~ /\A\s*#\|/) && line =~ CONTINUATION_LINE
+          body = $1.strip
+          if body.start_with?('|') && rbs_bracket_depth(current_rbs) == 0 &&
+             (alt = body.sub(/\A\|\s*/, '')) =~ METHOD_TYPE_START
+            current_rbs = [alt]
+            @inline_rbs_method_types << current_rbs
+          else
+            current_rbs << body
+          end
+        else
+          current_rbs = nil
+          doc_lines << line
+        end
+      end
+      @inline_rbs_method_types = @inline_rbs_method_types.
+        map {|parts| join_rbs_parts(parts) }.
+        grep(METHOD_TYPE_START)
+      docstring = doc_lines.join("\n")
     end
     super(object, docstring, stmt)
   end
@@ -138,6 +164,39 @@ module YARD::Handlers::Ruby::InlineRBSHandlerMethods
   def signature_end
     params = statement.type == :defs ? statement[3] : statement[1]
     params && params.type == :paren ? params.source_range.last : statement.source_range.first
+  end
+
+  def raw_comment_lines(stmt, line_count)
+    return nil unless stmt && stmt.respond_to?(:comments_range) && stmt.respond_to?(:full_source)
+    range = stmt.comments_range
+    return nil unless range
+    lines = stmt.full_source.lines.to_a[(range.first - 1)..(range.last - 1)]
+    lines && lines.length == line_count ? lines : nil
+  end
+
+  def join_rbs_parts(parts)
+    result = String.new('')
+    parts.each do |part|
+      next if part.empty?
+      unless result.empty? || result.end_with?('(', '[') || part.start_with?(')', ']', ',')
+        result << ' '
+      end
+      result << part
+    end
+    result
+  end
+
+  def rbs_bracket_depth(parts)
+    depth = 0
+    parts.each do |part|
+      part.each_char do |c|
+        case c
+        when '(', '[', '{' then depth += 1
+        when ')', ']', '}' then depth -= 1
+        end
+      end
+    end
+    depth
   end
 
   # Whether the docstring of +stmt+ comes from a comment at the end of a
