@@ -1,5 +1,8 @@
 # main
 
+- Fix `yard stats` counting attributes with the same name in different classes as
+  one, which left undocumented attributes out of the total and `--list-undoc`
+
 # [0.9.49] - December 26th, 2026
 
 [0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49

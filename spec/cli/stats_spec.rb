@@ -76,6 +76,37 @@ B            ((stdin):11)
 eof
   end
 
+  it "counts attributes with the same name in different namespaces separately" do
+    Registry.clear
+    YARD.parse_string <<-eof
+      # Documented
+      class A
+        # @!attribute name
+        #   Documented
+      end
+
+      # Documented
+      class B
+        # @!attribute name
+      end
+    eof
+    @stats.run('--list-undoc')
+    expect(@output.string).to eq <<-eof
+Files:           1
+Modules:         0 (    0 undocumented)
+Classes:         2 (    0 undocumented)
+Constants:       0 (    0 undocumented)
+Attributes:      2 (    1 undocumented)
+Methods:         0 (    0 undocumented)
+ 75.00% documented
+
+Undocumented Objects:
+
+(in file: (stdin))
+B#name
+eof
+  end
+
   it "still lists stats with --quiet" do
     @stats.run('--quiet')
     expect(@output.string).to eq @main_stats

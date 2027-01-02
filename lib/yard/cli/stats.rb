@@ -134,7 +134,7 @@ module YARD
       # Statistics for attributes
       def stats_for_attributes
         objs = all_objects.select {|m| m.type == :method && m.is_attribute? }
-        objs.uniq! {|m| m.name.to_s.gsub(/=$/, '') }
+        objs.uniq! {|m| m.path.gsub(/=$/, '') }
         undoc = objs.select {|m| m.docstring.blank? }
         @undoc_list |= undoc if @undoc_list
         output "Attributes", objs.size, undoc.size
