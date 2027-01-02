@@ -81,12 +81,12 @@ class YARD::Handlers::Ruby::ClassConditionHandler < YARD::Handlers::Ruby::Base
   end
 
   def parse_then_block
-    parse_block(statement.then_block, :visibility => visibility)
+    parse_block(statement.then_block, :visibility => visibility, :scope => scope)
   end
 
   def parse_else_block
     if statement.else_block
-      parse_block(statement.else_block, :visibility => visibility)
+      parse_block(statement.else_block, :visibility => visibility, :scope => scope)
     end
   end
 end
