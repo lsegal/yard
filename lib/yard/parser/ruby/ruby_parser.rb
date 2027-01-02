@@ -128,6 +128,9 @@ module YARD
           :yield0 => "yield",
           :zsuper => "super"
         }
+        # Ripper before Ruby 2.5 reports mlhs_paren more often than there are parentheses
+        MAPPINGS[:mlhs_paren] = :lparen if RUBY_VERSION >= "2.5"
+
         REV_MAPPINGS = {}
 
         AST_TOKENS = [:CHAR, :backref, :const, :cvar, :gvar, :heredoc_end, :ident,
