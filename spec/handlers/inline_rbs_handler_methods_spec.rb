@@ -160,6 +160,18 @@ RSpec.describe YARD::Handlers::Ruby::InlineRBSHandlerMethods do
       expect(tag_data(obj.tag(:return))).to eq ['return', nil, ['Array<Integer>'], 'Array[Integer]', '']
     end
 
+    it "names a proc parameter and the ones after it" do
+      YARD.parse_string <<-RUBY
+        class A
+          #: (^(Integer) -> void, String) -> void
+          def on(callback, event) end
+        end
+      RUBY
+      expect(Registry.at('A#on').tags(:param).map {|t| [t.name, t.types] }).to eq [
+        ['callback', ['Proc']], ['event', ['String']]
+      ]
+    end
+
     it "adds an @overload tag for each `#:` line" do
       YARD.parse_string <<-RUBY
         class A

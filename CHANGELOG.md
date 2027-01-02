@@ -1,5 +1,9 @@
 # main
 
+- Fix procs (`^(String) -> void`) in RBS method types. A block that takes one
+  crashed the RBS handler since 0.9.48, and a proc parameter was left out, which
+  in an inline `#:` comment gave its name to the next type
+
 # [0.9.49] - December 26th, 2026
 
 [0.9.49]: https://github.com/lsegal/yard/compare/v0.9.48...v0.9.49
